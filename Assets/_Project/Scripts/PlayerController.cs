@@ -5,10 +5,17 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
+    [Header("Running Speed")]
     public float forwardSpeed = 6f;
+    public float maxForwardSpeed = 15f;
+    public float speedIncreaseRate = 0.1f;
+    public float speedMultiplier = 1f;
+
+    [Header("Lane Movement")]
     public float laneDistance = 3f;
     public float laneChangeSpeed = 10f;
 
+    [Header("Jumping and Sliding")]
     public float jumpHeight = 2f;
     public float gravity = -20f;
     public float slideDuration = 1f;
@@ -28,11 +35,17 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-
         if (isGameOver)
             return;
+
         if (Keyboard.current == null)
             return;
+
+        // Gradually increase running speed
+        forwardSpeed = Mathf.Min(
+            forwardSpeed + speedIncreaseRate * Time.deltaTime,
+            maxForwardSpeed
+        );
 
         // Switch lanes
         if (Keyboard.current.aKey.wasPressedThisFrame ||
@@ -96,10 +109,10 @@ public class PlayerController : MonoBehaviour
 
         // Move forward, sideways, and vertically
         Vector3 movement = new Vector3(
-            horizontalMovement,
-            verticalVelocity * Time.deltaTime,
-            forwardSpeed * Time.deltaTime
-        );
+     horizontalMovement,
+     verticalVelocity * Time.deltaTime,
+     forwardSpeed * speedMultiplier * Time.deltaTime
+ );
 
         controller.Move(movement);
     }
@@ -126,15 +139,28 @@ public class PlayerController : MonoBehaviour
     }
 
 
-
-
     void OnControllerColliderHit(ControllerColliderHit hit)
     {
         if (isGameOver)
             return;
 
-        if (hit.gameObject.GetComponent<Obstacle>() != null)
+        Obstacle obstacle = hit.gameObject.GetComponentInParent<Obstacle>();
+
+        if (obstacle != null)
         {
+            PlayerEffects effects = GetComponent<PlayerEffects>();
+
+            // Check whether the shield protects the player
+            if (effects != null && effects.TryAbsorbHit())
+            {
+                // Disable the obstacle immediately
+                obstacle.gameObject.SetActive(false);
+
+                Destroy(obstacle.gameObject);
+
+                return;
+            }
+
             Debug.Log("Hit obstacle: " + hit.gameObject.name);
             Debug.Log("Sliding: " + isSliding);
             Debug.Log("Controller height: " + controller.height);
@@ -145,7 +171,5 @@ public class PlayerController : MonoBehaviour
             Debug.Log("GAME OVER! Player hit an obstacle.");
         }
     }
-
-
 
 }
