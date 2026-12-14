@@ -39,6 +39,22 @@ public class PlayerController : MonoBehaviour
     public float minRunAnimationSpeed = 1f;
     public float maxRunAnimationSpeed = 1.6f;
 
+    [Header("Turning")]
+    [Tooltip("How far (m) before a corner's centre a turn press (A/D) is accepted.")]
+    public float turnWindowBefore = 6f;
+
+    [Tooltip("How far (m) past a corner's centre a turn press is still accepted.")]
+    public float turnWindowAfter = 3.5f;
+
+    [Tooltip("Sideways speed used to settle into a lane right after a turn.")]
+    public float turnSnapSpeed = 30f;
+
+    [Tooltip("How fast (degrees/second) the player rotates to face the new direction.")]
+    public float turnRotationSpeed = 720f;
+
+    [Tooltip("Falling below this height (e.g. after missing a turn) kills the player.")]
+    public float fallDeathHeight = -4f;
+
     private const float StandingHeight = 2f;
     private const float SlidingHeight = 1f;
     private static readonly Vector3 StandingCenter = Vector3.zero;
@@ -53,9 +69,33 @@ public class PlayerController : MonoBehaviour
     public bool IsDead => isGameOver;
 
     /// <summary>Meters traveled forward since the run started.</summary>
-    public float Distance => Mathf.Max(0f, transform.position.z - startZ);
+    public float Distance => odometer;
 
-    private float startZ;
+    /// <summary>Position along the track (see TrackPath) — used by the spawners.</summary>
+    public float PathDistance => pathDistance;
+
+    /// <summary>Direction the track runs where the player is.</summary>
+    public Vector3 PathForward => CurrentSegment != null ? CurrentSegment.direction : Vector3.forward;
+
+    /// <summary>The track's right-hand direction where the player is.</summary>
+    public Vector3 PathRight => CurrentSegment != null ? CurrentSegment.right : Vector3.right;
+
+    /// <summary>Point on the track's centre line level with the player.</summary>
+    public Vector3 PathCenter => CurrentSegment != null
+        ? CurrentSegment.GetPoint(pathDistance, 0f)
+        : new Vector3(0f, 0f, transform.position.z);
+
+    /// <summary>Sideways offset from the track centre (negative = left).</summary>
+    public float LateralOffset => lateral;
+
+    private TrackPath track;
+    private int segmentIndex;
+    private float pathDistance;
+    private float lateral;
+    private float odometer;
+    private bool turnSnap;
+
+    private TrackPath.Segment CurrentSegment => track != null ? track.GetSegment(segmentIndex) : null;
 
     private CharacterController controller;
     private int currentLane = 1;
@@ -84,7 +124,18 @@ public class PlayerController : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
-        startZ = transform.position.z;
+
+        // Place the player on the track: distance along it + sideways offset
+        track = TrackPath.Instance;
+        TrackPath.Segment seg = track.GetSegmentAt(transform.position.z);
+        Vector3 rel = transform.position - seg.start;
+        rel.y = 0f;
+
+        segmentIndex = seg.index;
+        pathDistance = seg.startDistance + Vector3.Dot(rel, seg.direction);
+        lateral = Vector3.Dot(rel, seg.right);
+        currentLane = Mathf.Clamp(Mathf.RoundToInt(lateral / laneDistance) + 1, 0, 2);
+        transform.rotation = seg.Rotation;
     }
 
     void Update()
@@ -147,19 +198,36 @@ public class PlayerController : MonoBehaviour
 
         ApplyGravity(grounded);
 
-        // Lane movement
-        float targetX = (currentLane - 1) * laneDistance;
-        float horizontalMovement =
-            Mathf.MoveTowards(transform.position.x, targetX, laneChangeSpeed * dt)
-            - transform.position.x;
+        // Forward along the track
+        float forwardStep = forwardSpeed * speedMultiplier * dt;
+        pathDistance += forwardStep;
+        odometer += forwardStep;
 
-        Vector3 movement = new Vector3(
-            horizontalMovement,
-            verticalVelocity * dt,
-            forwardSpeed * speedMultiplier * dt
-        );
+        // Lane movement (sideways from the track centre); faster right after a turn
+        float targetLateral = (currentLane - 1) * laneDistance;
+        float lateralSpeed = turnSnap ? Mathf.Max(laneChangeSpeed, turnSnapSpeed) : laneChangeSpeed;
+        lateral = Mathf.MoveTowards(lateral, targetLateral, lateralSpeed * dt);
+        if (Mathf.Approximately(lateral, targetLateral))
+            turnSnap = false;
+
+        TrackPath.Segment seg = CurrentSegment;
+
+        // Move toward where the track says we should be; vertical comes from jumping/gravity
+        Vector3 movement = seg.GetPoint(pathDistance, lateral) - transform.position;
+        movement.y = verticalVelocity * dt;
 
         controller.Move(movement);
+
+        // Face along the track (smoothly swings round after a turn)
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation, seg.Rotation, turnRotationSpeed * dt);
+
+        // Missed a turn and ran off the edge
+        if (transform.position.y < fallDeathHeight)
+        {
+            Die();
+            return;
+        }
 
         // Finish a fast-fall: start the queued slide on the exact frame we land,
         // so the Animator goes straight from Jump into Slide
@@ -175,13 +243,12 @@ public class PlayerController : MonoBehaviour
 
     void ReadInput(Keyboard keyboard, float dt)
     {
+        // A/D: turn at a corner if one is in range, otherwise change lanes
         if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
-            currentLane--;
+            HandleSideInput(-1);
 
         if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
-            currentLane++;
-
-        currentLane = Mathf.Clamp(currentLane, 0, 2);
+            HandleSideInput(1);
 
         // Buffered presses: remembered for inputBufferTime seconds
         if (keyboard.spaceKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
@@ -193,6 +260,44 @@ public class PlayerController : MonoBehaviour
             slideBufferTimer = inputBufferTime;
         else
             slideBufferTimer -= dt;
+    }
+
+    void HandleSideInput(int direction)
+    {
+        if (TryTurn(direction))
+            return;
+
+        currentLane = Mathf.Clamp(currentLane + direction, 0, 2);
+    }
+
+    /// <summary>Turns onto the next segment if a corner in this direction is within reach.</summary>
+    bool TryTurn(int direction)
+    {
+        if (track == null)
+            return false;
+
+        TrackPath.Segment next = track.GetSegment(segmentIndex + 1);
+        if (next.turnSign == 0 || next.turnSign != direction)
+            return false;
+
+        // Distance from the corner's centre (negative = before it)
+        float fromCorner = pathDistance - next.startDistance;
+        if (fromCorner < -turnWindowBefore || fromCorner > turnWindowAfter)
+            return false;
+
+        // Re-express our position relative to the new segment
+        Vector3 rel = transform.position - next.start;
+        rel.y = 0f;
+
+        segmentIndex = next.index;
+        pathDistance = next.startDistance + Vector3.Dot(rel, next.direction);
+        lateral = Vector3.Dot(rel, next.right);
+
+        // Stay in the same lane (left stays left); turnSnap slides us into it
+        // quickly, which reads as swinging round the corner
+        turnSnap = true;
+
+        return true;
     }
 
     void ApplyGravity(bool grounded)

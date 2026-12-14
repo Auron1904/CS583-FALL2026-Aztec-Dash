@@ -17,6 +17,7 @@ public class RelicSpawner : MonoBehaviour
 
     private float spawnTimer;
     private GameObject activeRelic;
+    private float activeRelicDistance;   // distance along the track (see TrackPath)
 
     void Start()
     {
@@ -28,11 +29,12 @@ public class RelicSpawner : MonoBehaviour
         if (player == null || relicPrefab == null)
             return;
 
+        float playerDistance = TrackPath.GetTravelDistance(player);
+
         // Remove missed relics behind the player
         if (activeRelic != null)
         {
-            if (activeRelic.transform.position.z <
-                player.position.z - 10f)
+            if (activeRelicDistance < playerDistance - 10f)
             {
                 Destroy(activeRelic);
                 activeRelic = null;
@@ -43,18 +45,18 @@ public class RelicSpawner : MonoBehaviour
 
         if (spawnTimer <= 0f && activeRelic == null)
         {
-            SpawnRelic();
+            SpawnRelic(playerDistance);
             ResetTimer();
         }
     }
 
-    void SpawnRelic()
+    void SpawnRelic(float playerDistance)
     {
         int lane = Random.Range(-1, 2);
 
-        float xPosition = lane * laneDistance;
+        float laneOffset = lane * laneDistance;
 
-        float targetZ = player.position.z + spawnAheadDistance;
+        float targetZ = playerDistance + spawnAheadDistance;
 
         // Spawn between obstacle rows
         float firstGap = obstacleStartZ + obstacleSpacing / 2f;
@@ -63,11 +65,15 @@ public class RelicSpawner : MonoBehaviour
             Mathf.Ceil((targetZ - firstGap) / obstacleSpacing)
             * obstacleSpacing;
 
-        Vector3 spawnPosition = new Vector3(
-            xPosition,
-            spawnHeight,
-            zPosition
-        );
+        // Keep corners clear: move to the next gap after the corner
+        TrackPath path = TrackPath.Instance;
+        while (path.IsInTurnZone(zPosition))
+            zPosition += obstacleSpacing;
+
+        Vector3 spawnPosition =
+            path.GetPoint(zPosition, laneOffset) + Vector3.up * spawnHeight;
+
+        activeRelicDistance = zPosition;
 
         activeRelic = Instantiate(
             relicPrefab,
