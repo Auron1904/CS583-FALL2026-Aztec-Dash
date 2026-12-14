@@ -44,6 +44,19 @@ public class PlayerController : MonoBehaviour
     private static readonly Vector3 StandingCenter = Vector3.zero;
     private static readonly Vector3 SlidingCenter = new Vector3(0f, -0.5f, 0f);
 
+    // ---- Public API for other systems (UI, menus, camera) ----
+
+    /// <summary>Fired once, the moment the player dies.</summary>
+    public event System.Action OnPlayerDied;
+
+    /// <summary>True after the player has died.</summary>
+    public bool IsDead => isGameOver;
+
+    /// <summary>Meters traveled forward since the run started.</summary>
+    public float Distance => Mathf.Max(0f, transform.position.z - startZ);
+
+    private float startZ;
+
     private CharacterController controller;
     private int currentLane = 1;
     private float verticalVelocity;
@@ -71,6 +84,7 @@ public class PlayerController : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
+        startZ = transform.position.z;
     }
 
     void Update()
@@ -271,11 +285,33 @@ public class PlayerController : MonoBehaviour
                 return;
             }
 
-            isGameOver = true;
-            forwardSpeed = 0f;
-
-            if (animator != null)
-                animator.SetTrigger(DieHash);
+            Die();
         }
+    }
+
+    /// <summary>
+    /// Kills the player: stops movement, blocks input, plays the death
+    /// animation and fires OnPlayerDied. Safe to call more than once.
+    /// </summary>
+    public void Die()
+    {
+        if (isGameOver)
+            return;
+
+        isGameOver = true;      // Update() stops reading input from here on
+        forwardSpeed = 0f;      // stop running forward
+
+        jumpBufferTimer = 0f;
+        slideBufferTimer = 0f;
+        slideOnLanding = false;
+
+        if (animator != null)
+        {
+            animator.ResetTrigger(JumpHash);
+            animator.ResetTrigger(SlideHash);
+            animator.SetTrigger(DieHash);
+        }
+
+        OnPlayerDied?.Invoke();
     }
 }
