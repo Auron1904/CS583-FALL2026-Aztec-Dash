@@ -11,6 +11,7 @@ public class ObstacleSpawner : MonoBehaviour
     public float spawnAheadDistance = 60f;
     public Transform player;
 
+    // Distance along the track (see TrackPath) of the next obstacle row
     private float nextSpawnZ = 30f;
     private float gameTime = 0f;
 
@@ -23,9 +24,14 @@ public class ObstacleSpawner : MonoBehaviour
         // Increase difficulty as time passes
         gameTime += Time.deltaTime;
 
-        while (player.position.z + spawnAheadDistance > nextSpawnZ)
+        float playerDistance = TrackPath.GetTravelDistance(player);
+
+        while (playerDistance + spawnAheadDistance > nextSpawnZ)
         {
-            SpawnObstaclePattern();
+            // Keep corners clear so the player can turn
+            if (!TrackPath.Instance.IsInTurnZone(nextSpawnZ))
+                SpawnObstaclePattern();
+
             nextSpawnZ += spawnDistance;
         }
     }
@@ -107,22 +113,23 @@ public class ObstacleSpawner : MonoBehaviour
         if (prefab == null)
             return;
 
-        // Left = -3, Middle = 0, Right = 3
-        float xPosition = (lane - 1) * 3f;
+        // Left = -3, Middle = 0, Right = 3 (sideways from the track centre)
+        float laneOffset = (lane - 1) * 3f;
+
+        // Point on the track for this row and lane
+        Vector3 spawnPosition = TrackPath.Instance.GetPoint(nextSpawnZ, laneOffset);
 
         // Keep each prefab's correct height
-        float yPosition = prefab.transform.position.y;
+        spawnPosition.y = prefab.transform.position.y;
 
-        Vector3 spawnPosition = new Vector3(
-            xPosition,
-            yPosition,
-            nextSpawnZ
-        );
+        // Face along the track so obstacles line up after turns
+        Quaternion spawnRotation =
+            TrackPath.Instance.GetRotation(nextSpawnZ) * prefab.transform.rotation;
 
         GameObject newObstacle = Instantiate(
             prefab,
             spawnPosition,
-            prefab.transform.rotation
+            spawnRotation
         );
 
         // Remove old obstacles automatically
