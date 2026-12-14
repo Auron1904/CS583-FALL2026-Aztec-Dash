@@ -1222,10 +1222,17 @@ MonoBehaviour:
   speedIncreaseRate: 0.1
   speedMultiplier: 1
   laneDistance: 3
-  laneChangeSpeed: 10
+  laneChangeSpeed: 16
   jumpHeight: 2
   gravity: -20
-  slideDuration: 2
+  slideDuration: 1
+  fallGravityMultiplier: 1.5
+  fastFallSpeed: 25
+  inputBufferTime: 0.15
+  coyoteTime: 0.1
+  runAnimationBaseSpeed: 6
+  minRunAnimationSpeed: 1
+  maxRunAnimationSpeed: 1.6
 --- !u!143 &4933319029767084820
 CharacterController:
   m_ObjectHideFlags: 0
@@ -1449,7 +1456,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 2a30a33ff50c45b458e9069a6a894b50, type: 3}
   m_Controller: {fileID: 9100000, guid: 8228e51a33c4b654b841533a2c6528d5, type: 2}
-  m_CullingMode: 1
+  m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
