@@ -104,6 +104,7 @@ public class PlayerController : MonoBehaviour
     private bool isSliding = false;
     private float slideTimer = 0f;
     private bool isGameOver = false;
+    private float speedBeforeDeath;
 
     // Input buffering / ground forgiveness
     private float jumpBufferTimer;
@@ -403,7 +404,9 @@ public class PlayerController : MonoBehaviour
         if (isGameOver)
             return;
 
-        isGameOver = true;      // Update() stops reading input from here on
+        speedBeforeDeath = forwardSpeed;
+
+        isGameOver = true;
         forwardSpeed = 0f;      // stop running forward
 
         jumpBufferTimer = 0f;
@@ -418,5 +421,193 @@ public class PlayerController : MonoBehaviour
         }
 
         OnPlayerDied?.Invoke();
+    }
+
+    public bool TryRevive()
+    {
+        if (!isGameOver || track == null || controller == null)
+            return false;
+
+        TrackPath.Segment seg = CurrentSegment;
+
+        if (seg == null)
+            return false;
+
+        // Find a safe position near where the player died.
+        float safeDistance;
+        int safeLane;
+        Vector3 safePosition;
+
+        if (!FindSafeRevivalPosition(
+            seg,
+            out safeDistance,
+            out safeLane,
+            out safePosition))
+        {
+            Debug.LogWarning("No safe revival position found.");
+            return false;
+        }
+
+        // Clear existing blessings and curses.
+        PlayerEffects effects = GetComponent<PlayerEffects>();
+
+        if (effects != null)
+            effects.ClearEffect();
+
+        // Reset movement and input.
+        verticalVelocity = -2f;
+        jumpBufferTimer = 0f;
+        slideBufferTimer = 0f;
+        coyoteTimer = 0f;
+
+        slideOnLanding = false;
+        isSliding = false;
+        slideTimer = 0f;
+        turnSnap = false;
+
+        // Restore the player's position and collider.
+        controller.enabled = false;
+
+        controller.height = StandingHeight;
+        controller.center = StandingCenter;
+
+        pathDistance = safeDistance;
+        currentLane = safeLane;
+        lateral = (safeLane - 1) * laneDistance;
+
+        transform.position = safePosition;
+        transform.rotation = seg.Rotation;
+
+        controller.enabled = true;
+
+        // Restore running speed.
+        forwardSpeed = speedBeforeDeath;
+
+        // Reset the death animation.
+        if (animator != null)
+        {
+            animator.Rebind();
+            animator.Update(0f);
+
+            animator.ResetTrigger(DieHash);
+            animator.ResetTrigger(JumpHash);
+            animator.ResetTrigger(SlideHash);
+
+            animator.SetBool(IsGroundedHash, true);
+        }
+
+        isGameOver = false;
+
+        Debug.Log("Player successfully revived!");
+
+        return true;
+    }
+
+    private bool FindSafeRevivalPosition(
+        TrackPath.Segment seg,
+        out float safeDistance,
+        out int safeLane,
+        out Vector3 safePosition)
+    {
+        safeDistance = 0f;
+        safeLane = 1;
+        safePosition = Vector3.zero;
+
+        float minDistance =
+            seg.startDistance + seg.straightStartOffset + 2f;
+
+        float maxDistance =
+            seg.EndDistance - 8f;
+
+        if (maxDistance < minDistance)
+            return false;
+
+        float startDistance = Mathf.Clamp(
+            pathDistance - 2f,
+            minDistance,
+            maxDistance
+        );
+
+        Physics.SyncTransforms();
+
+        // Search backwards for a safe position.
+        for (float distance = startDistance;
+             distance >= minDistance &&
+             distance >= startDistance - 20f;
+             distance -= 1f)
+        {
+            // Try the current lane first, then other lanes.
+            for (int i = 0; i < 3; i++)
+            {
+                int lane = (currentLane + i) % 3;
+
+                float offset = (lane - 1) * laneDistance;
+
+                Vector3 point = seg.GetPoint(distance, offset);
+
+                // Confirm that ground exists beneath the player.
+                RaycastHit[] groundHits = Physics.RaycastAll(
+                    point + Vector3.up * 5f,
+                    Vector3.down,
+                    6f,
+                    Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore
+                );
+
+                bool hasGround = false;
+
+                foreach (RaycastHit hit in groundHits)
+                {
+                    if (hit.collider.transform.IsChildOf(transform))
+                        continue;
+
+                    if (hit.collider.GetComponentInParent<Obstacle>() != null)
+                        continue;
+
+                    if (Mathf.Abs(hit.point.y) < 0.2f &&
+                        hit.normal.y > 0.7f)
+                    {
+                        hasGround = true;
+                        break;
+                    }
+                }
+
+                if (!hasGround)
+                    continue;
+
+                Vector3 position = point + Vector3.up * 1.1f;
+
+                // Check for obstacles at and ahead of the position.
+                Collider[] nearbyColliders = Physics.OverlapBox(
+                    position + seg.direction * 2f,
+                    new Vector3(0.7f, 1.1f, 3f),
+                    seg.Rotation,
+                    Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore
+                );
+
+                bool blocked = false;
+
+                foreach (Collider nearby in nearbyColliders)
+                {
+                    if (nearby.GetComponentInParent<Obstacle>() != null)
+                    {
+                        blocked = true;
+                        break;
+                    }
+                }
+
+                if (blocked)
+                    continue;
+
+                safeDistance = distance;
+                safeLane = lane;
+                safePosition = position;
+
+                return true;
+            }
+        }
+
+        return false;
     }
 }

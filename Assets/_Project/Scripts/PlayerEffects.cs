@@ -67,7 +67,21 @@ public class PlayerEffects : MonoBehaviour
     {
         ClearEffect();
 
-        int effect = Random.Range(0, 4);
+        int effect;
+
+        // Only allow positive effects while
+        // Divine Blessing is active
+        if (BlessingManager.Instance != null &&
+            BlessingManager.Instance.IsDivineBlessingActive)
+        {
+            effect = Random.Range(0, 2);
+
+            Debug.Log("Divine Blessing: Only positive effects!");
+        }
+        else
+        {
+            effect = Random.Range(0, 4);
+        }
 
         switch (effect)
         {
@@ -95,9 +109,17 @@ public class PlayerEffects : MonoBehaviour
 
         player.speedMultiplier = slowMultiplier;
 
+        float duration = slowDuration;
+
+        if (BlessingManager.Instance != null &&
+            BlessingManager.Instance.IsEternalBlessingActive)
+        {
+            duration *= 2f;
+        }
+
         ShowEffect(
             "TIME SLOW",
-            slowDuration,
+            duration,
             blessingColor
         );
     }
@@ -124,9 +146,17 @@ public class PlayerEffects : MonoBehaviour
         if (shieldVisual != null)
             shieldVisual.SetActive(true);
 
+        float duration = shieldDuration;
+
+        if (BlessingManager.Instance != null &&
+            BlessingManager.Instance.IsEternalBlessingActive)
+        {
+            duration *= 2f;
+        }
+
         ShowEffect(
             "SHIELD",
-            shieldDuration,
+            duration,
             blessingColor
         );
     }
@@ -167,7 +197,7 @@ public class PlayerEffects : MonoBehaviour
         }
     }
 
-    void ClearEffect()
+    public void ClearEffect()
     {
         effectActive = false;
         remainingTime = 0f;
