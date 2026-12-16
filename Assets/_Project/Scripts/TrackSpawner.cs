@@ -6,6 +6,7 @@ public class TrackSpawner : MonoBehaviour
 {
     public GameObject groundPrefab;
     public Transform player;
+    public Material cornerMaterial;
 
     public float tileLength = 20f;
     public int tilesOnScreen = 6;
@@ -91,6 +92,12 @@ public class TrackSpawner : MonoBehaviour
             Vector3 scale = groundPrefab.transform.localScale;
             scale.z *= piece.length / tileLength;
             newTile.transform.localScale = scale;
+ 
+            if(cornerMaterial != null)
+            {
+                newTile.GetComponent<Renderer>().sharedMaterial = cornerMaterial;
+            }
+
         }
 
         activeTiles.Enqueue(new ActiveTile
