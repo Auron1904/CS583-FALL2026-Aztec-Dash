@@ -1235,10 +1235,26 @@ MonoBehaviour:
   minRunAnimationSpeed: 1
   maxRunAnimationSpeed: 1.6
   turnWindowBefore: 6
+  impactClips:
+  - {fileID: 8300000, guid: 2a37690851a18c04ea357671110e5e24, type: 3}
+  - {fileID: 8300000, guid: b1757ff86bdb670498470e3e2bb2d410, type: 3}
+  - {fileID: 8300000, guid: 3bc7fc42abdf3f342b01bac2e7ff82b1, type: 3}
+  screamClips:
+  - {fileID: 8300000, guid: 583c74509a446f547b6fa73ea032457f, type: 3}
+  - {fileID: 8300000, guid: a8c4e45ca3b827f40a8b861b2bc50676, type: 3}
+  - {fileID: 8300000, guid: b8f037849e35c3b47b9b8fea4a79656d, type: 3}
+  - {fileID: 8300000, guid: b1e4948b701a10d4abb9db9ec7596b3f, type: 3}
+  - {fileID: 8300000, guid: 9a798d4aecfe4d045bc64e992ec3ce2b, type: 3}
+  deathVolume: 0.25
+  echoCount: 3
+  echoDelay: 0.35
+  echoFade: 0.5
   turnWindowAfter: 3.5
   turnSnapSpeed: 30
   turnRotationSpeed: 720
   fallDeathHeight: -4
+  movementClips: []
+  movementVolume: 0.7
 --- !u!143 &4933319029767084820
 CharacterController:
   m_ObjectHideFlags: 0

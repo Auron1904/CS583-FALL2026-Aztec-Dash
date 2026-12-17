@@ -43,6 +43,15 @@ public class PlayerController : MonoBehaviour
     [Tooltip("How far (m) before a corner's centre a turn press (A/D) is accepted.")]
     public float turnWindowBefore = 6f;
 
+    [Header("Death Audio")]
+    [SerializeField] private AudioClip[] impactClips;
+    [SerializeField] private AudioClip[] screamClips;
+    [SerializeField, Range(0f, 1f)] private float deathVolume = 0.8f;
+    [SerializeField] private int echoCount = 3;
+    [SerializeField] private float echoDelay = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float echoFade = 0.5f;
+    private AudioSource deathSource;
+
     [Tooltip("How far (m) past a corner's centre a turn press is still accepted.")]
     public float turnWindowAfter = 3.5f;
 
@@ -145,6 +154,9 @@ public class PlayerController : MonoBehaviour
 
         sfxSource = gameObject.AddComponent<AudioSource>();
         sfxSource.playOnAwake = false;
+
+        deathSource = gameObject.AddComponent<AudioSource>();
+        deathSource.playOnAwake = false;
     }
 
     void PlayMovementSound()
@@ -240,7 +252,7 @@ public class PlayerController : MonoBehaviour
         // Missed a turn and ran off the edge
         if (transform.position.y < fallDeathHeight)
         {
-            Die();
+            Die(true);
             return;
         }
 
@@ -420,12 +432,47 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    AudioClip RandomClip(AudioClip[] clips)
+    {
+        if (clips == null || clips.Length == 0) return null;
+        return clips[Random.Range(0, clips.Length)];
+    }
+
+    void PlayDeathClip(AudioClip clip, float volume)
+    {
+        if (clip != null) deathSource.PlayOneShot(clip, volume);
+    }
+
+    System.Collections.IEnumerator PlayEcho(AudioClip clip)
+    {
+        float volume = deathVolume;
+
+        for (int i = 0; i <= echoCount; i++) // original + echoes
+        {
+            PlayDeathClip(clip, volume);
+            volume *= echoFade;
+            yield return new WaitForSecondsRealtime(echoDelay);
+        }
+    }
+
     /// <summary>
     /// Kills the player: stops movement, blocks input, plays the death
     /// animation and fires OnPlayerDied. Safe to call more than once.
     /// </summary>
-    public void Die()
+    public void Die(bool fell = false)
     {
+        if (isGameOver)
+            return;
+
+        if (fell)
+        {
+            StartCoroutine(PlayEcho(RandomClip(screamClips)));
+        }
+        else
+        {
+            PlayDeathClip(RandomClip(impactClips), deathVolume);
+            PlayDeathClip(RandomClip(screamClips), deathVolume);
+        }
         if (isGameOver)
             return;
 
