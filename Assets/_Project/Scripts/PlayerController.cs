@@ -115,6 +115,11 @@ public class PlayerController : MonoBehaviour
     // Animator on the BruteModel child (optional, null-safe)
     private Animator animator;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip[] movementClips;
+    [SerializeField, Range(0f, 1f)] private float movementVolume = 0.7f;
+    private AudioSource sfxSource;
+
     private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
     private static readonly int JumpHash = Animator.StringToHash("Jump");
     private static readonly int SlideHash = Animator.StringToHash("Slide");
@@ -137,6 +142,15 @@ public class PlayerController : MonoBehaviour
         lateral = Vector3.Dot(rel, seg.right);
         currentLane = Mathf.Clamp(Mathf.RoundToInt(lateral / laneDistance) + 1, 0, 2);
         transform.rotation = seg.Rotation;
+
+        sfxSource = gameObject.AddComponent<AudioSource>();
+        sfxSource.playOnAwake = false;
+    }
+
+    void PlayMovementSound()
+    {
+        if (movementClips == null || movementClips.Length == 0) return;
+    sfxSource.PlayOneShot(movementClips[Random.Range(0, movementClips.Length)], movementVolume);    
     }
 
     void Update()
@@ -266,9 +280,16 @@ public class PlayerController : MonoBehaviour
     void HandleSideInput(int direction)
     {
         if (TryTurn(direction))
+        {
+            PlayMovementSound();
             return;
+        }
 
-        currentLane = Mathf.Clamp(currentLane + direction, 0, 2);
+        int newLane = Mathf.Clamp(currentLane + direction, 0, 2);
+        if (newLane == currentLane) return; // already at the edge, so no sound
+
+        currentLane = newLane;
+        PlayMovementSound();
     }
 
     /// <summary>Turns onto the next segment if a corner in this direction is within reach.</summary>
@@ -314,6 +335,8 @@ public class PlayerController : MonoBehaviour
 
     void StartJump()
     {
+        PlayMovementSound();
+
         if (isSliding)
             StopSlide();
 
@@ -333,6 +356,8 @@ public class PlayerController : MonoBehaviour
 
     void StartSlide()
     {
+        PlayMovementSound();
+
         isSliding = true;
         slideTimer = slideDuration;
 
