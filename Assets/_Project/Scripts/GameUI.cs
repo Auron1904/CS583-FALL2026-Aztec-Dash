@@ -543,6 +543,10 @@ public class GameUI : MonoBehaviour
         }
 
         teammateButtons.Add(rt);
+
+        if (button.GetComponent<ButtonSounds>() == null)
+        button.gameObject.AddComponent<ButtonSounds>();
+        
     }
 
     // ------------------------------------------------------------ UI building
@@ -725,6 +729,7 @@ public class GameUI : MonoBehaviour
         t.characterSpacing = 4f;
 
         hoverButtons.Add(rt);
+        rt.gameObject.AddComponent<ButtonSounds>();
         return btn;
     }
 

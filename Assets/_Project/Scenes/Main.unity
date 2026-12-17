@@ -1530,6 +1530,7 @@ GameObject:
   - component: {fileID: 327664088}
   - component: {fileID: 327664087}
   - component: {fileID: 327664086}
+  - component: {fileID: 327664089}
   m_Layer: 5
   m_Name: BuyGoldenMagnetButton
   m_TagString: Untagged
@@ -1639,6 +1640,36 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 327664084}
   m_CullTransparentMesh: 1
+--- !u!114 &327664089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 327664084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03aa1c8f5fad4e94bada7224c61d3425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
+  hoverClips:
+  - {fileID: 8300000, guid: 8c3077c38a408334a9d582a7e4c81174, type: 3}
+  - {fileID: 8300000, guid: 3c86e92ca384e164899abe3f49fa1fe7, type: 3}
+  - {fileID: 8300000, guid: 6411de515fa85cf4086e0b635956e56f, type: 3}
+  - {fileID: 8300000, guid: a9dca0ac8a63bea47b60ec22943faeee, type: 3}
+  - {fileID: 8300000, guid: 099a678c43ce36240a08231d2ac67ed8, type: 3}
+  - {fileID: 8300000, guid: a47f11a1894e5f34a9c93e671a55d0ea, type: 3}
+  - {fileID: 8300000, guid: 7ec30aab462ef0843a6f7630033ba49d, type: 3}
+  - {fileID: 8300000, guid: 79f881375f41c1a4290022963800c518, type: 3}
+  - {fileID: 8300000, guid: c08e433a7e492c74b8f02f549a483ac3, type: 3}
+  - {fileID: 8300000, guid: 4d241540c4204c949ac8cd4b195bc40c, type: 3}
+  - {fileID: 8300000, guid: d6fca311736f908449bac42b66c0103c, type: 3}
+  clickClips:
+  - {fileID: 8300000, guid: 4a2bf38c99a10a04691c657785dc71eb, type: 3}
+  - {fileID: 8300000, guid: 081380461e604d1479b619161d3e83a6, type: 3}
+  - {fileID: 8300000, guid: ed8563bf3379a6b48a5e37f2d6dd0692, type: 3}
+  - {fileID: 8300000, guid: c6a0665f6bae875448eb6e05bf6acb4a, type: 3}
+  volume: 0.25
 --- !u!1 &328022431
 GameObject:
   m_ObjectHideFlags: 0
@@ -1803,7 +1834,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
-  m_Enabled: 1
+  m_Enabled: 0
 --- !u!20 &330585545
 Camera:
   m_ObjectHideFlags: 0
@@ -2430,6 +2461,7 @@ GameObject:
   - component: {fileID: 488261567}
   - component: {fileID: 488261566}
   - component: {fileID: 488261568}
+  - component: {fileID: 488261569}
   m_Layer: 5
   m_Name: StartNewRunButton
   m_TagString: Untagged
@@ -2539,6 +2571,36 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &488261569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488261564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03aa1c8f5fad4e94bada7224c61d3425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
+  hoverClips:
+  - {fileID: 8300000, guid: 8c3077c38a408334a9d582a7e4c81174, type: 3}
+  - {fileID: 8300000, guid: 3c86e92ca384e164899abe3f49fa1fe7, type: 3}
+  - {fileID: 8300000, guid: 6411de515fa85cf4086e0b635956e56f, type: 3}
+  - {fileID: 8300000, guid: a9dca0ac8a63bea47b60ec22943faeee, type: 3}
+  - {fileID: 8300000, guid: 099a678c43ce36240a08231d2ac67ed8, type: 3}
+  - {fileID: 8300000, guid: a47f11a1894e5f34a9c93e671a55d0ea, type: 3}
+  - {fileID: 8300000, guid: 7ec30aab462ef0843a6f7630033ba49d, type: 3}
+  - {fileID: 8300000, guid: 79f881375f41c1a4290022963800c518, type: 3}
+  - {fileID: 8300000, guid: c08e433a7e492c74b8f02f549a483ac3, type: 3}
+  - {fileID: 8300000, guid: 4d241540c4204c949ac8cd4b195bc40c, type: 3}
+  - {fileID: 8300000, guid: d6fca311736f908449bac42b66c0103c, type: 3}
+  clickClips:
+  - {fileID: 8300000, guid: dedeaccecda0f4f4dab8823245e0ee85, type: 3}
+  - {fileID: 8300000, guid: 30a89459abb7c1b4abddb0a406b5db88, type: 3}
+  - {fileID: 8300000, guid: 5a835e72d0c9a854397d34ed98d0329b, type: 3}
+  - {fileID: 8300000, guid: d3412831d6ee48e43b1e8573684c6c2c, type: 3}
+  volume: 0.25
 --- !u!1 &506757497
 GameObject:
   m_ObjectHideFlags: 0
@@ -3191,6 +3253,7 @@ GameObject:
   - component: {fileID: 604635650}
   - component: {fileID: 604635649}
   - component: {fileID: 604635648}
+  - component: {fileID: 604635651}
   m_Layer: 5
   m_Name: BuyDivineBlessingButton
   m_TagString: Untagged
@@ -3300,6 +3363,36 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 604635646}
   m_CullTransparentMesh: 1
+--- !u!114 &604635651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 604635646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03aa1c8f5fad4e94bada7224c61d3425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
+  hoverClips:
+  - {fileID: 8300000, guid: 8c3077c38a408334a9d582a7e4c81174, type: 3}
+  - {fileID: 8300000, guid: 3c86e92ca384e164899abe3f49fa1fe7, type: 3}
+  - {fileID: 8300000, guid: 6411de515fa85cf4086e0b635956e56f, type: 3}
+  - {fileID: 8300000, guid: a9dca0ac8a63bea47b60ec22943faeee, type: 3}
+  - {fileID: 8300000, guid: 099a678c43ce36240a08231d2ac67ed8, type: 3}
+  - {fileID: 8300000, guid: a47f11a1894e5f34a9c93e671a55d0ea, type: 3}
+  - {fileID: 8300000, guid: 7ec30aab462ef0843a6f7630033ba49d, type: 3}
+  - {fileID: 8300000, guid: 79f881375f41c1a4290022963800c518, type: 3}
+  - {fileID: 8300000, guid: c08e433a7e492c74b8f02f549a483ac3, type: 3}
+  - {fileID: 8300000, guid: 4d241540c4204c949ac8cd4b195bc40c, type: 3}
+  - {fileID: 8300000, guid: d6fca311736f908449bac42b66c0103c, type: 3}
+  clickClips:
+  - {fileID: 8300000, guid: 4a2bf38c99a10a04691c657785dc71eb, type: 3}
+  - {fileID: 8300000, guid: 081380461e604d1479b619161d3e83a6, type: 3}
+  - {fileID: 8300000, guid: ed8563bf3379a6b48a5e37f2d6dd0692, type: 3}
+  - {fileID: 8300000, guid: c6a0665f6bae875448eb6e05bf6acb4a, type: 3}
+  volume: 0.25
 --- !u!1 &649944936
 GameObject:
   m_ObjectHideFlags: 0
@@ -3608,10 +3701,136 @@ PrefabInstance:
       propertyPath: effectTimerText
       value: 
       objectReference: {fileID: 2087498562}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: movementVolume
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: movementClips.Array.size
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 42e564013120d5748b47b6fb0a4488d4, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[1]'
+      value: 
+      objectReference: {fileID: 8300000, guid: e8126b00b67704e4eb2689de6fe9c1b9, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[2]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 80ec519d7eb5df144966e853ca86427e, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[3]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 548b1c6b75e7edd4eb8d1b27adf4d129, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[4]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 365fad3fee80ec644b1b682266c5ecd6, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[5]'
+      value: 
+      objectReference: {fileID: 8300000, guid: b418d1c49282c7b4d92ccc686b7df66f, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[6]'
+      value: 
+      objectReference: {fileID: 8300000, guid: cfad3f9fb52bc244c81e15056f81ca7c, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[7]'
+      value: 
+      objectReference: {fileID: 8300000, guid: f661bf48d0e1e5347a8584c145179aff, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[8]'
+      value: 
+      objectReference: {fileID: 8300000, guid: c3ae8612bf3171343b2aa9d50717326d, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[9]'
+      value: 
+      objectReference: {fileID: 8300000, guid: c0657dcbc99486046ad22f5337afe2ad, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[10]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 22ef1369adb87014a8bf2b124813eb2f, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[11]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 94f4b4c20ed26bd4f913410fc129f9ad, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[12]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 43d712435bbcbf74ea7f0f032e2b3e33, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[13]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 5aab9b183594e9447b8bb7c899210cc6, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[14]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 3e3ceff859c131e46bf412b4bac531ba, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[15]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 9a749e65f80c6b34589209359afd670b, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[16]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 1d8ede0edd1be7e419c3d15938b20c30, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[17]'
+      value: 
+      objectReference: {fileID: 8300000, guid: a7346d98e9e53e74cbe60cb25cf064bd, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[18]'
+      value: 
+      objectReference: {fileID: 8300000, guid: fb6b3b1b997c3964ba72e96ee0e0155f, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[19]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 6fe0cb988d9aca941980b8caccd25183, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[20]'
+      value: 
+      objectReference: {fileID: 8300000, guid: e98813d2f88a4a447af54e57d155264c, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[21]'
+      value: 
+      objectReference: {fileID: 8300000, guid: af412278a45093746ae780cffa1006d0, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[22]'
+      value: 
+      objectReference: {fileID: 8300000, guid: eb318f0e3719357488334ca3f1d41a2c, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[23]'
+      value: 
+      objectReference: {fileID: 8300000, guid: f6d08ae8a42eb1c4898ed379fcf57079, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[24]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 5b8c07dbed4505949834a6ded8686770, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[25]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 59010388c2f5bd042905a0f84c20eb74, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[26]'
+      value: 
+      objectReference: {fileID: 8300000, guid: ec42e1f356457684cbbbf3dea7c8ab7b, type: 3}
+    - target: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      propertyPath: 'movementClips.Array.data[27]'
+      value: 
+      objectReference: {fileID: 8300000, guid: 569282805c086f142b472b38d39c58bf, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2594697597827505651, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1472619248}
+    - targetCorrespondingSourceObject: {fileID: 2594697597827505651, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1472619247}
   m_SourcePrefab: {fileID: 100100000, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
 --- !u!4 &682273826 stripped
 Transform:
@@ -4627,6 +4846,7 @@ GameObject:
   - component: {fileID: 936441962}
   - component: {fileID: 936441961}
   - component: {fileID: 936441960}
+  - component: {fileID: 936441963}
   m_Layer: 5
   m_Name: BuyEternalBlessingButton
   m_TagString: Untagged
@@ -4736,6 +4956,36 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 936441958}
   m_CullTransparentMesh: 1
+--- !u!114 &936441963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936441958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03aa1c8f5fad4e94bada7224c61d3425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
+  hoverClips:
+  - {fileID: 8300000, guid: 8c3077c38a408334a9d582a7e4c81174, type: 3}
+  - {fileID: 8300000, guid: 3c86e92ca384e164899abe3f49fa1fe7, type: 3}
+  - {fileID: 8300000, guid: 6411de515fa85cf4086e0b635956e56f, type: 3}
+  - {fileID: 8300000, guid: a9dca0ac8a63bea47b60ec22943faeee, type: 3}
+  - {fileID: 8300000, guid: 099a678c43ce36240a08231d2ac67ed8, type: 3}
+  - {fileID: 8300000, guid: a47f11a1894e5f34a9c93e671a55d0ea, type: 3}
+  - {fileID: 8300000, guid: 7ec30aab462ef0843a6f7630033ba49d, type: 3}
+  - {fileID: 8300000, guid: 79f881375f41c1a4290022963800c518, type: 3}
+  - {fileID: 8300000, guid: c08e433a7e492c74b8f02f549a483ac3, type: 3}
+  - {fileID: 8300000, guid: 4d241540c4204c949ac8cd4b195bc40c, type: 3}
+  - {fileID: 8300000, guid: d6fca311736f908449bac42b66c0103c, type: 3}
+  clickClips:
+  - {fileID: 8300000, guid: 4a2bf38c99a10a04691c657785dc71eb, type: 3}
+  - {fileID: 8300000, guid: 081380461e604d1479b619161d3e83a6, type: 3}
+  - {fileID: 8300000, guid: ed8563bf3379a6b48a5e37f2d6dd0692, type: 3}
+  - {fileID: 8300000, guid: c6a0665f6bae875448eb6e05bf6acb4a, type: 3}
+  volume: 0.25
 --- !u!1 &957636031
 GameObject:
   m_ObjectHideFlags: 0
@@ -4843,6 +5093,11 @@ MonoBehaviour:
   eternalBlessingKey: 31
   divineBlessingDuration: 60
   divineBlessingKey: 19
+  eternalClips:
+  - {fileID: 8300000, guid: 36cb56a61d567b240aef80215ee203d5, type: 3}
+  divineClips:
+  - {fileID: 8300000, guid: df42850ee5a96b646aa0cc55c0b375de, type: 3}
+  blessingVolume: 0.4
 --- !u!4 &982408537
 Transform:
   m_ObjectHideFlags: 0
@@ -5729,6 +5984,7 @@ GameObject:
   - component: {fileID: 1234600807}
   - component: {fileID: 1234600806}
   - component: {fileID: 1234600805}
+  - component: {fileID: 1234600809}
   m_Layer: 5
   m_Name: TempleBackButton
   m_TagString: Untagged
@@ -5838,6 +6094,39 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -500}
   m_SizeDelta: {x: 500, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1234600809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1234600804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03aa1c8f5fad4e94bada7224c61d3425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
+  hoverClips:
+  - {fileID: 8300000, guid: 8c3077c38a408334a9d582a7e4c81174, type: 3}
+  - {fileID: 8300000, guid: 3c86e92ca384e164899abe3f49fa1fe7, type: 3}
+  - {fileID: 8300000, guid: 6411de515fa85cf4086e0b635956e56f, type: 3}
+  - {fileID: 8300000, guid: a9dca0ac8a63bea47b60ec22943faeee, type: 3}
+  - {fileID: 8300000, guid: 099a678c43ce36240a08231d2ac67ed8, type: 3}
+  - {fileID: 8300000, guid: a47f11a1894e5f34a9c93e671a55d0ea, type: 3}
+  - {fileID: 8300000, guid: 7ec30aab462ef0843a6f7630033ba49d, type: 3}
+  - {fileID: 8300000, guid: 79f881375f41c1a4290022963800c518, type: 3}
+  - {fileID: 8300000, guid: c08e433a7e492c74b8f02f549a483ac3, type: 3}
+  - {fileID: 8300000, guid: 4d241540c4204c949ac8cd4b195bc40c, type: 3}
+  - {fileID: 8300000, guid: d6fca311736f908449bac42b66c0103c, type: 3}
+  clickClips:
+  - {fileID: 8300000, guid: 57d6a46dee8b1444dac4cd0e6417b9ac, type: 3}
+  - {fileID: 8300000, guid: 616b7a77ee23b8d419f738ebfd1635d9, type: 3}
+  - {fileID: 8300000, guid: 8c29b71889062c945a93d95283d11413, type: 3}
+  - {fileID: 8300000, guid: c6b62867da69ced47ada3605593fe724, type: 3}
+  - {fileID: 8300000, guid: 054caf0fa141d194199d2cf65b412dcd, type: 3}
+  - {fileID: 8300000, guid: bf5b818a30324d744ad5000e58bafc1d, type: 3}
+  - {fileID: 8300000, guid: 91a116495236f3c4ebcd6b627d732412, type: 3}
+  volume: 0.25
 --- !u!114 &1246845437 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7001177997388757959, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
@@ -6135,6 +6424,7 @@ GameObject:
   - component: {fileID: 1414744309}
   - component: {fileID: 1414744308}
   - component: {fileID: 1414744307}
+  - component: {fileID: 1414744311}
   m_Layer: 5
   m_Name: TempleOfBlessingsButton
   m_TagString: Untagged
@@ -6244,6 +6534,170 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -320}
   m_SizeDelta: {x: 600, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1414744311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1414744306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03aa1c8f5fad4e94bada7224c61d3425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
+  hoverClips:
+  - {fileID: 8300000, guid: 8c3077c38a408334a9d582a7e4c81174, type: 3}
+  - {fileID: 8300000, guid: 3c86e92ca384e164899abe3f49fa1fe7, type: 3}
+  - {fileID: 8300000, guid: 6411de515fa85cf4086e0b635956e56f, type: 3}
+  - {fileID: 8300000, guid: a9dca0ac8a63bea47b60ec22943faeee, type: 3}
+  - {fileID: 8300000, guid: 099a678c43ce36240a08231d2ac67ed8, type: 3}
+  - {fileID: 8300000, guid: a47f11a1894e5f34a9c93e671a55d0ea, type: 3}
+  - {fileID: 8300000, guid: 7ec30aab462ef0843a6f7630033ba49d, type: 3}
+  - {fileID: 8300000, guid: 79f881375f41c1a4290022963800c518, type: 3}
+  - {fileID: 8300000, guid: c08e433a7e492c74b8f02f549a483ac3, type: 3}
+  - {fileID: 8300000, guid: 4d241540c4204c949ac8cd4b195bc40c, type: 3}
+  - {fileID: 8300000, guid: d6fca311736f908449bac42b66c0103c, type: 3}
+  clickClips:
+  - {fileID: 8300000, guid: 1d90c40ae605a574ebc739b159643313, type: 3}
+  - {fileID: 8300000, guid: f6375ce94790abf4e94df8d4739e5197, type: 3}
+  - {fileID: 8300000, guid: bdaf1873af88f6f4b981391d87434c93, type: 3}
+  - {fileID: 8300000, guid: 4ff4d956674741b46bfe270e30f1b94b, type: 3}
+  - {fileID: 8300000, guid: 3a0db6e542703e4419d9e3e22087a4fb, type: 3}
+  - {fileID: 8300000, guid: 015e10474e5153343a6f99ef28114183, type: 3}
+  - {fileID: 8300000, guid: f36049b8a3e97a744994e65808408fee, type: 3}
+  volume: 0.25
+--- !u!1 &1472619244 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2594697597827505651, guid: ed532f8e375de2147be3ebcf241b3deb, type: 3}
+  m_PrefabInstance: {fileID: 682273825}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1472619247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1472619244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 616c180a62ae6114ab69e1b53d18eb45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFootsteps
+  clips:
+  - {fileID: 8300000, guid: 554c28d7dae9e5c40bfe19906321d203, type: 3}
+  - {fileID: 8300000, guid: 3956d29eee29cc749a3b71a793296870, type: 3}
+  - {fileID: 8300000, guid: 175de935e6617084ea37c3bf66d7d18a, type: 3}
+  - {fileID: 8300000, guid: 1fac35f15424261418cb7256abafff87, type: 3}
+  - {fileID: 8300000, guid: eefdeecc09ae76540bd15779d5ace713, type: 3}
+  - {fileID: 8300000, guid: ae2454f7615aaa143b05efa2e695dc96, type: 3}
+  - {fileID: 8300000, guid: 76981fa55340e2e41b1cef2825bd600c, type: 3}
+  - {fileID: 8300000, guid: 0f878edb65a3eb54a93adfd1de413774, type: 3}
+  - {fileID: 8300000, guid: f0d7378e12ff155479fd1b70625c85cb, type: 3}
+  - {fileID: 8300000, guid: eaa89b8173d3eef42899902ff02ecc0f, type: 3}
+  - {fileID: 8300000, guid: db450a0e50032864197bbafb758e26e4, type: 3}
+  - {fileID: 8300000, guid: 4f2beb7c690ce66488d27b40d30ad5c1, type: 3}
+  - {fileID: 8300000, guid: cf87535a35ad0dc4e9e27458950a16dc, type: 3}
+  - {fileID: 8300000, guid: e4d449798b4475d40871186a8d6afe71, type: 3}
+  - {fileID: 8300000, guid: 0de9a56112cfad745ab9df276c27f344, type: 3}
+  - {fileID: 8300000, guid: 18943908ceaa6784cb7c9f9b012ee16e, type: 3}
+--- !u!82 &1472619248
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1472619244}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 0.25
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &1577792221
 GameObject:
   m_ObjectHideFlags: 0
@@ -6770,6 +7224,7 @@ GameObject:
   - component: {fileID: 1631292708}
   - component: {fileID: 1631292707}
   - component: {fileID: 1631292706}
+  - component: {fileID: 1631292709}
   m_Layer: 5
   m_Name: BuyGoldenFortuneButton
   m_TagString: Untagged
@@ -6879,6 +7334,36 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1631292704}
   m_CullTransparentMesh: 1
+--- !u!114 &1631292709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1631292704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03aa1c8f5fad4e94bada7224c61d3425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
+  hoverClips:
+  - {fileID: 8300000, guid: 8c3077c38a408334a9d582a7e4c81174, type: 3}
+  - {fileID: 8300000, guid: 3c86e92ca384e164899abe3f49fa1fe7, type: 3}
+  - {fileID: 8300000, guid: 6411de515fa85cf4086e0b635956e56f, type: 3}
+  - {fileID: 8300000, guid: a9dca0ac8a63bea47b60ec22943faeee, type: 3}
+  - {fileID: 8300000, guid: 099a678c43ce36240a08231d2ac67ed8, type: 3}
+  - {fileID: 8300000, guid: a47f11a1894e5f34a9c93e671a55d0ea, type: 3}
+  - {fileID: 8300000, guid: 7ec30aab462ef0843a6f7630033ba49d, type: 3}
+  - {fileID: 8300000, guid: 79f881375f41c1a4290022963800c518, type: 3}
+  - {fileID: 8300000, guid: c08e433a7e492c74b8f02f549a483ac3, type: 3}
+  - {fileID: 8300000, guid: 4d241540c4204c949ac8cd4b195bc40c, type: 3}
+  - {fileID: 8300000, guid: d6fca311736f908449bac42b66c0103c, type: 3}
+  clickClips:
+  - {fileID: 8300000, guid: 4a2bf38c99a10a04691c657785dc71eb, type: 3}
+  - {fileID: 8300000, guid: 081380461e604d1479b619161d3e83a6, type: 3}
+  - {fileID: 8300000, guid: ed8563bf3379a6b48a5e37f2d6dd0692, type: 3}
+  - {fileID: 8300000, guid: c6a0665f6bae875448eb6e05bf6acb4a, type: 3}
+  volume: 0.25
 --- !u!1 &1840054530
 GameObject:
   m_ObjectHideFlags: 0
@@ -7636,6 +8121,7 @@ GameObject:
   - component: {fileID: 2036769436}
   - component: {fileID: 2036769435}
   - component: {fileID: 2036769437}
+  - component: {fileID: 2036769438}
   m_Layer: 5
   m_Name: ContinueRunButton
   m_TagString: Untagged
@@ -7745,6 +8231,33 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2036769438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2036769433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03aa1c8f5fad4e94bada7224c61d3425, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
+  hoverClips:
+  - {fileID: 8300000, guid: 8c3077c38a408334a9d582a7e4c81174, type: 3}
+  - {fileID: 8300000, guid: 3c86e92ca384e164899abe3f49fa1fe7, type: 3}
+  - {fileID: 8300000, guid: 6411de515fa85cf4086e0b635956e56f, type: 3}
+  - {fileID: 8300000, guid: a9dca0ac8a63bea47b60ec22943faeee, type: 3}
+  - {fileID: 8300000, guid: 099a678c43ce36240a08231d2ac67ed8, type: 3}
+  - {fileID: 8300000, guid: a47f11a1894e5f34a9c93e671a55d0ea, type: 3}
+  - {fileID: 8300000, guid: 7ec30aab462ef0843a6f7630033ba49d, type: 3}
+  - {fileID: 8300000, guid: 79f881375f41c1a4290022963800c518, type: 3}
+  - {fileID: 8300000, guid: c08e433a7e492c74b8f02f549a483ac3, type: 3}
+  - {fileID: 8300000, guid: 4d241540c4204c949ac8cd4b195bc40c, type: 3}
+  - {fileID: 8300000, guid: d6fca311736f908449bac42b66c0103c, type: 3}
+  clickClips:
+  - {fileID: 8300000, guid: 7bfb225e7a278274797f159464896fc2, type: 3}
+  volume: 0.25
 --- !u!1 &2087498560
 GameObject:
   m_ObjectHideFlags: 0

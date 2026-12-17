@@ -1124,6 +1124,7 @@ GameObject:
   - component: {fileID: 7001177997388757959}
   - component: {fileID: 4933319029767084820}
   - component: {fileID: 2429563055435357512}
+  - component: {fileID: -780380478477066869}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1233,6 +1234,27 @@ MonoBehaviour:
   runAnimationBaseSpeed: 6
   minRunAnimationSpeed: 1
   maxRunAnimationSpeed: 1.6
+  turnWindowBefore: 6
+  impactClips:
+  - {fileID: 8300000, guid: 2a37690851a18c04ea357671110e5e24, type: 3}
+  - {fileID: 8300000, guid: b1757ff86bdb670498470e3e2bb2d410, type: 3}
+  - {fileID: 8300000, guid: 3bc7fc42abdf3f342b01bac2e7ff82b1, type: 3}
+  screamClips:
+  - {fileID: 8300000, guid: 583c74509a446f547b6fa73ea032457f, type: 3}
+  - {fileID: 8300000, guid: a8c4e45ca3b827f40a8b861b2bc50676, type: 3}
+  - {fileID: 8300000, guid: b8f037849e35c3b47b9b8fea4a79656d, type: 3}
+  - {fileID: 8300000, guid: b1e4948b701a10d4abb9db9ec7596b3f, type: 3}
+  - {fileID: 8300000, guid: 9a798d4aecfe4d045bc64e992ec3ce2b, type: 3}
+  deathVolume: 0.25
+  echoCount: 3
+  echoDelay: 0.35
+  echoFade: 0.5
+  turnWindowAfter: 3.5
+  turnSnapSpeed: 30
+  turnRotationSpeed: 720
+  fallDeathHeight: -4
+  movementClips: []
+  movementVolume: 0.7
 --- !u!143 &4933319029767084820
 CharacterController:
   m_ObjectHideFlags: 0
@@ -1270,18 +1292,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bac261c198c60e4c8990aea304d2273, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEffects
+  timeSlowActivateSoundClip: {fileID: 8300000, guid: 686f2529e00d1cb44ac2242eb3eaf005, type: 3}
   slowMultiplier: 0.7
   slowDuration: 8
+  speedCurseActivateSoundClip: {fileID: 8300000, guid: 39372feb9fc5f754e82c6c293dd6d754, type: 3}
   fastMultiplier: 1.4
   fastDuration: 8
+  shieldActivateSoundClip: {fileID: 8300000, guid: c004a94af608302448eed592e337f94d, type: 3}
+  shieldBreakSoundClip: {fileID: 8300000, guid: f738d3c72f3207f498d5ab66b8dcd389, type: 3}
   shieldDuration: 10
   shieldVisual: {fileID: 6596577149773198518}
-  darknessDuration: 6
+  darknessCurseActivateSoundClip: {fileID: 8300000, guid: 2dfff801b608aa34db40ad41567fb22c, type: 3}
+  darknessDuration: 10
   darknessOverlay: {fileID: 0}
   effectNameText: {fileID: 0}
   effectTimerText: {fileID: 0}
   blessingColor: {r: 0, g: 1, b: 0.4, a: 1}
   curseColor: {r: 1, g: 0.26666668, b: 0.26666668, a: 1}
+--- !u!81 &-780380478477066869
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2046742865866309763}
+  m_Enabled: 1
 --- !u!1 &2134442709448289417
 GameObject:
   m_ObjectHideFlags: 0

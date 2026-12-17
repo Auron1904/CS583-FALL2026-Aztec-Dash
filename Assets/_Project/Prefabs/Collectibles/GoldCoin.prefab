@@ -145,12 +145,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinPickup
   coinPickupSoundClips:
-  - {fileID: 8300000, guid: 757cadd1a6a674741b1bc6e1fcdddd93, type: 3}
-  - {fileID: 8300000, guid: d350a1202d31f5d4087ef5295c06de8c, type: 3}
-  - {fileID: 8300000, guid: 846e093599ebeab4ca5110d34e2af910, type: 3}
-  - {fileID: 8300000, guid: d1e6654f93a6e9d4fbeafdfdb36caa8d, type: 3}
-  - {fileID: 8300000, guid: fb6b533279343a14dab4729c67913083, type: 3}
-  - {fileID: 8300000, guid: 8cabaf263ba04ef4f9009c7ce694e360, type: 3}
+  - {fileID: 8300000, guid: a363ea4f2708b5442836ae8171926f22, type: 3}
+  - {fileID: 8300000, guid: 8bc44d707a8150147b5c1903f53d4bdf, type: 3}
+  - {fileID: 8300000, guid: ec8cc6116070a434d9121f2cfe7ccccd, type: 3}
+  - {fileID: 8300000, guid: c74b099328a732f4c9f2d95caf01d1e7, type: 3}
+  - {fileID: 8300000, guid: 51377e2dfb0baa045ba16a2964db43ae, type: 3}
+  - {fileID: 8300000, guid: 907223d2b852f5545a86fbdf0b0563a0, type: 3}
+  - {fileID: 8300000, guid: 665fb73aad8946e499aadc8db34b99a8, type: 3}
+  - {fileID: 8300000, guid: ced060774c8fc3445a77c445b59d4d9e, type: 3}
+  - {fileID: 8300000, guid: 256f68db29a34d44eb419d7a9a50998a, type: 3}
+  - {fileID: 8300000, guid: a56f90289a8e44b4d8fef57cbb1986ac, type: 3}
+  - {fileID: 8300000, guid: 4619239cfdd9a02488487b205b99f8f5, type: 3}
   coinValue: 1
 --- !u!54 &6963464783534759945
 Rigidbody:

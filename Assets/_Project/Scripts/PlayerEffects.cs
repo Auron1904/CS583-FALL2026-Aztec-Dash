@@ -8,18 +8,23 @@ public class PlayerEffects : MonoBehaviour
     private PlayerController player;
 
     [Header("Time Slow")]
+    [SerializeField] private AudioClip timeSlowActivateSoundClip;
     public float slowMultiplier = 0.7f;
     public float slowDuration = 8f;
 
     [Header("Speed Curse")]
+    [SerializeField] private AudioClip speedCurseActivateSoundClip;
     public float fastMultiplier = 1.4f;
     public float fastDuration = 8f;
 
     [Header("Shield")]
+    [SerializeField] private AudioClip shieldActivateSoundClip;
+    [SerializeField] private AudioClip shieldBreakSoundClip;
     public float shieldDuration = 10f;
     public GameObject shieldVisual;
 
     [Header("Darkness Curse")]
+    [SerializeField] private AudioClip darknessCurseActivateSoundClip;
     public float darknessDuration = 6f;
     public GameObject darknessOverlay;
 
@@ -109,6 +114,8 @@ public class PlayerEffects : MonoBehaviour
 
         player.speedMultiplier = slowMultiplier;
 
+        SoundFXManager.instance.PlaySoundFXClip(timeSlowActivateSoundClip, transform, .5f);
+
         float duration = slowDuration;
 
         if (BlessingManager.Instance != null &&
@@ -130,6 +137,8 @@ public class PlayerEffects : MonoBehaviour
 
         player.speedMultiplier = fastMultiplier;
 
+        SoundFXManager.instance.PlaySoundFXClip(speedCurseActivateSoundClip, transform, .5f);
+
         ShowEffect(
             "SPEED INCREASE",
             fastDuration,
@@ -142,6 +151,8 @@ public class PlayerEffects : MonoBehaviour
         Debug.Log("BLESSING: Shield Activated!");
 
         shieldActive = true;
+
+        SoundFXManager.instance.PlaySoundFXClip(shieldActivateSoundClip, transform, .5f);
 
         if (shieldVisual != null)
             shieldVisual.SetActive(true);
@@ -164,6 +175,8 @@ public class PlayerEffects : MonoBehaviour
     void Darkness()
     {
         Debug.Log("CURSE: Darkness Activated!");
+
+        SoundFXManager.instance.PlaySoundFXClip(darknessCurseActivateSoundClip, transform, .25f);
 
         if (darknessOverlay != null)
             darknessOverlay.SetActive(true);
@@ -222,6 +235,8 @@ public class PlayerEffects : MonoBehaviour
     {
         if (!shieldActive)
             return false;
+
+        SoundFXManager.instance.PlaySoundFXClip(shieldBreakSoundClip, transform, .5f);    
 
         ClearEffect();
 
