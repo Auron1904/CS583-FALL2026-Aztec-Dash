@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 using TMPro;
 
 /// <summary>
@@ -10,7 +11,7 @@ using TMPro;
 /// it adds itself automatically to any scene that has a PlayerController.
 ///
 ///  - Main Menu: shown on launch (and from the Game Over "Main Menu" button).
-///    Pauses the game until PLAY is pressed.
+///    Pauses the game until PLAY (or Enter) is pressed.
 ///  - HUD: "BEST xxx m" in the top-right corner; turns gold with
 ///    "NEW BEST!" once the current run passes the record.
 ///  - Game Over: shows this run's distance vs. the record, saves a new
@@ -28,6 +29,7 @@ public class GameUI : MonoBehaviour
     public Color overlayColor = new Color(0.06f, 0.04f, 0.02f, 0.85f);
     public Color goldColor = new Color(1f, 0.8f, 0.25f);
     public Color buttonColor = new Color(0.52f, 0.3f, 0.1f);
+    public Color buttonHoverColor = new Color(0.72f, 0.45f, 0.15f);
     public Color textColor = Color.white;
 
     // Scene references (found automatically)
@@ -92,6 +94,11 @@ public class GameUI : MonoBehaviour
         {
             // GameOverManager.Start() sets timeScale back to 1, so hold it here.
             Time.timeScale = 0f;
+
+            Keyboard kb = Keyboard.current;
+            if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
+                StartRun();
+
             return;
         }
 
@@ -157,6 +164,12 @@ public class GameUI : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    void ResetBest()
+    {
+        HighScoreManager.ResetBest();
+        menuBestText.text = "BEST DISTANCE: --";
     }
 
     // ------------------------------------------------------------ high score
@@ -291,6 +304,13 @@ public class GameUI : MonoBehaviour
         CreateButton("QuitButton", menu, "QUIT",
             center, new Vector2(0, -225), new Vector2(520, 90), 44, QuitGame);
 
+        CreateText("Controls", menu,
+            "A / D  change lanes & turn     SPACE  jump     S  slide\nPress ENTER to start", 32,
+            center, new Vector2(0, -380), new Vector2(1600, 100), new Color(1f, 1f, 1f, 0.75f), FontStyles.Normal);
+
+        CreateButton("ResetBestButton", menu, "Reset Best",
+            new Vector2(1f, 0f), new Vector2(-30, 30), new Vector2(260, 60), 28, ResetBest);
+
         menuPanel.SetActive(false);
         resultPanel.SetActive(false);
         mainMenuButton.SetActive(false);
@@ -341,9 +361,20 @@ public class GameUI : MonoBehaviour
         RectTransform rt = CreateRect(name, parent, anchor, pos, size);
 
         Image img = rt.gameObject.AddComponent<Image>();
-        img.color = buttonColor;
+        img.color = Color.white; // tinted by the ColorBlock below
+
+        Outline outline = rt.gameObject.AddComponent<Outline>();
+        outline.effectColor = goldColor;
+        outline.effectDistance = new Vector2(3f, -3f);
 
         Button btn = rt.gameObject.AddComponent<Button>();
+        ColorBlock colors = btn.colors;
+        colors.normalColor = buttonColor;
+        colors.highlightedColor = buttonHoverColor;
+        colors.selectedColor = buttonColor;
+        colors.pressedColor = new Color(buttonColor.r * 0.7f, buttonColor.g * 0.7f, buttonColor.b * 0.7f, 1f);
+        colors.colorMultiplier = 1f;
+        btn.colors = colors;
         btn.targetGraphic = img;
         btn.onClick.AddListener(onClick);
 
