@@ -13,7 +13,7 @@ Our current game idea is to create an endless 3D runner inspired by Temple Run. 
 ## Individual Goals
 - [Aaron]: Player Controller (movement, lanes, jump/slide)
 - [Matthew]: Art, animation, and lighting
-- [Amir]: obstacles and enemy
+- [Amir]: obstacles, enemy, coin implantation, the in-game store, blessing and curses 
 - [Nester]: Level generation (track tiles, endless spawn)
 - [Noah]: UI/menus, game flow, audio
 
