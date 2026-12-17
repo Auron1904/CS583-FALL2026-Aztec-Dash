@@ -18,53 +18,28 @@ using TMPro;
 ///  - Game Over: shows this run's distance vs. the record, saves a new
 ///    record, and adds a "Main Menu" button under the existing buttons.
 ///
-/// Menu style: while the game is playing, select "GameUI" in the Hierarchy and
-/// change the theme / checkboxes in the Inspector. The UI rebuilds instantly.
-/// (Play-mode changes reset when you stop, so set the defaults below to keep them.)
+/// Style: red and gold Aztec temple theme. The game over screen, temple shop
+/// and in-run HUD text are restyled to match when the scene loads (their scene
+/// objects aren't edited, so there are no merge conflicts in Main.unity).
 ///
 /// The existing distance counter (DistanceUI) is left as-is.
 /// </summary>
 public class GameUI : MonoBehaviour
 {
-    public enum MenuTheme { StoneAndGold, JadeTemple, RedAndGold }
-
     // True on first launch and after "Main Menu"; false after PLAY so that
     // GameOverManager's "Start New Run" (a scene reload) skips the menu.
     private static bool showMenuOnLoad = true;
 
-    [Header("Menu style (change while playing to preview)")]
-    public MenuTheme theme = MenuTheme.RedAndGold;
-
-    [Tooltip("Panel behind the menu with an edge, a carved inner groove and corner diamonds")]
-    public bool panelBehindMenu = true;
-    [Tooltip("Three stacked steps on top of the panel, like a temple roof")]
-    public bool pyramidCrown = true;
-    [Tooltip("Dark outline around the big title letters")]
-    public bool titleOutline = true;
-    [Tooltip("Title drops in when the menu opens, then gently pulses")]
-    public bool titleDropInAndPulse = true;
-    [Tooltip("Thin lines with diamonds above and below the main content")]
-    public bool diamondBands = false;
-    [Tooltip("Buttons get a colored border and an inner groove (off = flat buttons)")]
-    public bool styledButtons = true;
-    [Tooltip("Buttons grow slightly when the mouse is over them")]
-    public bool buttonsGrowOnHover = true;
-    [Tooltip("Menu fades in instead of popping up")]
-    public bool menuFadesIn = true;
-    [Tooltip("Lighter dark overlay so more of the jungle shows behind the menu")]
-    public bool showMoreJungle = true;
-    [Tooltip("Game over Distance/Best box uses the theme (off = plain dark box)")]
-    public bool styledResultBox = true;
-    [Tooltip("Dark outline on the in-game BEST label so it's easier to read")]
-    public bool hudBestOutline = true;
-
-    // Palette, filled in from the theme by ApplyTheme().
-    private readonly Color goldColor = new Color(1f, 0.8f, 0.25f);
+    // Red and gold temple palette.
+    private readonly Color goldColor = new Color(1f, 0.8f, 0.25f);          // trim, title, PLAY button
+    private readonly Color goldHover = new Color(1f, 0.89f, 0.52f);         // PLAY button hover
+    private readonly Color paleGold = new Color(1f, 0.91f, 0.7f);           // secondary text
+    private readonly Color deepRed = new Color(0.31f, 0.07f, 0.07f);        // text on gold
+    private readonly Color panelColor = new Color(0.42f, 0.1f, 0.1f);       // panels, secondary buttons
+    private readonly Color grooveColor = new Color(0.64f, 0.18f, 0.18f);    // grooves, hover, pyramid step
+    private readonly Color overlayColor = new Color(0.06f, 0.01f, 0.01f, 0.55f);
     private readonly Color textColor = Color.white;
-    private Color overlayColor, panelColor, grooveColor, trimColor, softText, pyramidMid, bandSmall;
-    private Color32 titleOutlineColor;
-    private Color primaryFace, primaryHover, primaryEdge, primaryLabel;
-    private Color secondaryFace, secondaryHover, secondaryEdge, secondaryLabel;
+    private readonly Color32 titleOutlineColor = new Color32(60, 10, 10, 255);
 
     // Scene references (found automatically)
     private PlayerController player;
@@ -86,10 +61,15 @@ public class GameUI : MonoBehaviour
     private const float TitleY = 300f;
     private float menuOpenedAt;
     private readonly List<RectTransform> hoverButtons = new List<RectTransform>();
+    private readonly List<RectTransform> teammateButtons = new List<RectTransform>();
+
+    // Outlines can only be added to text that has been shown at least once,
+    // so outlines for hidden screens wait here until that screen appears.
+    private readonly List<(TMP_Text text, float width, Color32 color)> pendingOutlines =
+        new List<(TMP_Text text, float width, Color32 color)>();
 
     private bool menuOpen;
     private bool newBestThisRun;
-    private bool needsRebuild;
 
     // ------------------------------------------------------------ auto setup
 
@@ -122,6 +102,18 @@ public class GameUI : MonoBehaviour
 
         BuildUI();
 
+        // A restyle problem should never stop the menu from working.
+        try
+        {
+            OutlineRunHudText();
+            RestyleGameOver();
+            RestyleTempleShop();
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("GameUI: couldn't restyle a teammate screen: " + e.Message);
+        }
+
         if (player != null)
             player.OnPlayerDied += HandlePlayerDied;
 
@@ -129,26 +121,12 @@ public class GameUI : MonoBehaviour
             OpenMenu();
         else
             StartRun();
-
-        needsRebuild = false;
-    }
-
-    // Called by the editor when a value changes in the Inspector.
-    void OnValidate()
-    {
-        if (Application.isPlaying)
-            needsRebuild = true;
     }
 
     void Update()
     {
-        if (needsRebuild && canvasGO != null)
-        {
-            needsRebuild = false;
-            RebuildUI();
-        }
-
         AnimateUI();
+        ApplyPendingOutlines();
 
         if (menuOpen)
         {
@@ -177,34 +155,55 @@ public class GameUI : MonoBehaviour
             float k = Mathf.Clamp01((t - menuOpenedAt) / 0.6f);
             float ease = 1f - Mathf.Pow(1f - k, 3f);
 
-            menuGroup.alpha = menuFadesIn ? ease : 1f;
+            menuGroup.alpha = ease;
+            titleRect.anchoredPosition = new Vector2(0f, Mathf.Lerp(TitleY + 140f, TitleY, ease));
 
-            if (titleDropInAndPulse)
-            {
-                titleRect.anchoredPosition = new Vector2(0f, Mathf.Lerp(TitleY + 140f, TitleY, ease));
-                float pulse = 1f + 0.025f * Mathf.Sin(t * 2f);
-                titleRect.localScale = new Vector3(pulse, pulse, 1f);
-            }
-            else
-            {
-                titleRect.anchoredPosition = new Vector2(0f, TitleY);
-                titleRect.localScale = Vector3.one;
-            }
+            float pulse = 1f + 0.025f * Mathf.Sin(t * 2f);
+            titleRect.localScale = new Vector3(pulse, pulse, 1f);
         }
 
         Vector2 mouse = Mouse.current != null
             ? Mouse.current.position.ReadValue()
             : new Vector2(-9999f, -9999f);
 
-        foreach (RectTransform b in hoverButtons)
+        foreach (RectTransform b in AllHoverButtons())
         {
             if (b == null || !b.gameObject.activeInHierarchy)
                 continue;
 
-            bool over = buttonsGrowOnHover && RectTransformUtility.RectangleContainsScreenPoint(b, mouse, null);
+            bool over = RectTransformUtility.RectangleContainsScreenPoint(b, mouse, null);
             float s = Mathf.MoveTowards(b.localScale.x, over ? 1.07f : 1f, Time.unscaledDeltaTime * 1.5f);
             b.localScale = new Vector3(s, s, 1f);
         }
+    }
+
+    void ApplyPendingOutlines()
+    {
+        for (int i = pendingOutlines.Count - 1; i >= 0; i--)
+        {
+            var pending = pendingOutlines[i];
+
+            if (pending.text == null)
+            {
+                pendingOutlines.RemoveAt(i);
+                continue;
+            }
+
+            if (!pending.text.isActiveAndEnabled)
+                continue;
+
+            pending.text.outlineWidth = pending.width;
+            pending.text.outlineColor = pending.color;
+            pendingOutlines.RemoveAt(i);
+        }
+    }
+
+    IEnumerable<RectTransform> AllHoverButtons()
+    {
+        foreach (RectTransform b in hoverButtons)
+            yield return b;
+        foreach (RectTransform b in teammateButtons)
+            yield return b;
     }
 
     void OnDestroy()
@@ -230,7 +229,7 @@ public class GameUI : MonoBehaviour
     void ShowMenu()
     {
         menuOpenedAt = Time.unscaledTime;
-        menuGroup.alpha = menuFadesIn ? 0f : 1f;
+        menuGroup.alpha = 0f;
         menuPanel.SetActive(true);
         hudBestText.gameObject.SetActive(false);
         resultPanel.SetActive(false);
@@ -345,96 +344,211 @@ public class GameUI : MonoBehaviour
         mainMenuButton.SetActive(gameOverShowing);
     }
 
-    // ------------------------------------------------------------ theme
+    // ------------------------------------------------------------ restyle teammates' screens
+    // These screens live in the shared scene. Instead of editing the scene file,
+    // we find their objects when the game starts and recolor them here.
 
-    void ApplyTheme()
+    // Only adds dark outlines; colors and panels stay the way the team made them.
+    void OutlineRunHudText()
     {
-        Color gold = goldColor;
-        Color overlayTint;
+        GameObject hud = GameObject.Find("EffectsCanvas");
+        if (hud == null)
+            return;
 
-        switch (theme)
-        {
-            case MenuTheme.StoneAndGold:
-                Color darkGold = new Color(0.6f, 0.43f, 0.12f);
-                Color sand = new Color(0.96f, 0.89f, 0.72f);
-                Color stoneButton = new Color(0.3f, 0.24f, 0.16f);
-                Color stoneHover = new Color(0.5f, 0.38f, 0.2f);
-
-                overlayTint = new Color(0.03f, 0.02f, 0.01f);
-                panelColor = new Color(0.17f, 0.14f, 0.1f);
-                grooveColor = darkGold;
-                titleOutlineColor = new Color32(70, 35, 5, 255);
-                softText = sand;
-                pyramidMid = darkGold;
-                bandSmall = darkGold;
-                primaryFace = stoneButton; primaryHover = stoneHover; primaryEdge = gold; primaryLabel = gold;
-                secondaryFace = stoneButton; secondaryHover = stoneHover; secondaryEdge = gold; secondaryLabel = gold;
-                break;
-
-            case MenuTheme.JadeTemple:
-                Color jadeDeep = new Color(0.016f, 0.204f, 0.173f);
-                Color jadeDark = new Color(0.031f, 0.314f, 0.255f);
-                Color jadeMid = new Color(0.059f, 0.431f, 0.337f);
-                Color jadeBright = new Color(0.114f, 0.62f, 0.459f);
-                Color jadeHover = new Color(0.365f, 0.792f, 0.647f);
-                Color jadeLight = new Color(0.62f, 0.882f, 0.796f);
-
-                overlayTint = new Color(0.01f, 0.05f, 0.04f);
-                panelColor = jadeDark;
-                grooveColor = jadeMid;
-                titleOutlineColor = new Color32(4, 52, 44, 255);
-                softText = jadeLight;
-                pyramidMid = jadeMid;
-                bandSmall = jadeLight;
-                primaryFace = jadeBright; primaryHover = jadeHover; primaryEdge = gold; primaryLabel = jadeDeep;
-                secondaryFace = jadeDark; secondaryHover = jadeMid; secondaryEdge = jadeLight; secondaryLabel = jadeLight;
-                break;
-
-            default: // RedAndGold
-                Color deepRed = new Color(0.31f, 0.07f, 0.07f);
-                Color red = new Color(0.42f, 0.1f, 0.1f);
-                Color brightRed = new Color(0.64f, 0.18f, 0.18f);
-                Color paleGold = new Color(1f, 0.91f, 0.7f);
-
-                overlayTint = new Color(0.06f, 0.01f, 0.01f);
-                panelColor = red;
-                grooveColor = brightRed;
-                titleOutlineColor = new Color32(60, 10, 10, 255);
-                softText = paleGold;
-                pyramidMid = brightRed;
-                bandSmall = paleGold;
-                primaryFace = gold; primaryHover = new Color(1f, 0.89f, 0.52f); primaryEdge = deepRed; primaryLabel = deepRed;
-                secondaryFace = red; secondaryHover = brightRed; secondaryEdge = gold; secondaryLabel = paleGold;
-                break;
-        }
-
-        trimColor = gold;
-        overlayColor = new Color(overlayTint.r, overlayTint.g, overlayTint.b, showMoreJungle ? 0.55f : 0.85f);
+        foreach (TMP_Text text in hud.GetComponentsInChildren<TMP_Text>(true))
+            pendingOutlines.Add((text, 0.2f, new Color32(20, 12, 4, 255)));
     }
 
-    // Throw the canvas away and build it again with the current theme/checkboxes.
-    void RebuildUI()
+    void RestyleGameOver()
     {
-        string savedResult = resultText != null ? resultText.text : "";
+        if (gameOver == null || gameOver.gameOverPanel == null)
+            return;
 
-        Destroy(canvasGO);
-        hoverButtons.Clear();
-        BuildUI();
+        Transform panel = gameOver.gameOverPanel.transform;
 
-        resultText.text = savedResult;
+        Image background = gameOver.gameOverPanel.GetComponent<Image>();
+        if (background != null)
+            background.color = new Color(panelColor.r * 0.4f, panelColor.g * 0.4f, panelColor.b * 0.4f, 0.6f);
 
-        if (menuOpen)
-            ShowMenu();
-        else
-            hudBestText.gameObject.SetActive(player == null || !player.IsDead);
+        StyleTitle(FindText(panel, "GameOverTitle"));
+
+        TMP_Text subtitle = FindText(panel, "GameOverSubtitle");
+        if (subtitle != null)
+        {
+            subtitle.color = paleGold;
+            subtitle.fontStyle = FontStyles.Italic;
+        }
+
+        AddDarkOutline(FindText(panel, "RunCoinsText"));
+        TMP_Text total = FindText(panel, "TotalCoinsText");
+        if (total != null)
+        {
+            total.color = goldColor;
+            AddDarkOutline(total);
+        }
+
+        StyleTeammateButton(gameOver.startNewRunButton, true);
+        StyleTeammateButton(gameOver.continueRunButton, false);
+        StyleTeammateButton(gameOver.templeOfBlessingsButton, false);
+    }
+
+    void RestyleTempleShop()
+    {
+        TempleManager temple = FindAnyObjectByType<TempleManager>();
+        if (temple == null || temple.templePanel == null)
+            return;
+
+        Transform panel = temple.templePanel.transform;
+
+        Image background = temple.templePanel.GetComponent<Image>();
+        if (background != null)
+            background.color = new Color(panelColor.r * 0.36f, panelColor.g * 0.36f, panelColor.b * 0.36f, 1f);
+
+        StyleTitle(FindText(panel, "TempleTitle"));
+
+        TMP_Text subtitle = FindText(panel, "TempleSubtitle");
+        if (subtitle != null)
+            subtitle.color = paleGold;
+
+        TMP_Text balance = FindText(panel, "TempleBalanceText");
+        if (balance != null)
+        {
+            balance.color = goldColor;
+            AddDarkOutline(balance);
+        }
+
+        // Each blessing card becomes a gold-edged panel; its Buy button becomes a gold button.
+        foreach (Transform child in panel)
+        {
+            if (!child.name.EndsWith("Card"))
+                continue;
+
+            StyleCard(child as RectTransform);
+
+            foreach (Button buy in child.GetComponentsInChildren<Button>(true))
+                StyleTeammateButton(buy, true);
+        }
+
+        StyleTeammateButton(temple.templeBackButton, false);
+    }
+
+    static TMP_Text FindText(Transform parent, string childName)
+    {
+        Transform t = parent.Find(childName);
+        return t != null ? t.GetComponent<TMP_Text>() : null;
+    }
+
+    void StyleTitle(TMP_Text title)
+    {
+        if (title == null)
+            return;
+
+        title.color = goldColor;
+        title.characterSpacing = 6f;
+        pendingOutlines.Add((title, 0.18f, titleOutlineColor));
+    }
+
+    void AddDarkOutline(TMP_Text text)
+    {
+        if (text == null)
+            return;
+
+        pendingOutlines.Add((text, 0.15f, new Color32(30, 6, 6, 255)));
+    }
+
+    // Card's own image becomes the trim edge; a new fill goes behind its content.
+    void StyleCard(RectTransform card)
+    {
+        if (card == null)
+            return;
+
+        Image edge = card.GetComponent<Image>();
+        if (edge != null)
+        {
+            edge.sprite = null;
+            edge.color = goldColor;
+        }
+
+        RectTransform fill = CreateRect("Fill", card, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        fill.anchorMin = Vector2.zero;
+        fill.anchorMax = Vector2.one;
+        fill.offsetMin = new Vector2(3f, 3f);
+        fill.offsetMax = new Vector2(-3f, -3f);
+        fill.SetAsFirstSibling(); // draw behind the card's title, description and button
+
+        Image inner = fill.gameObject.AddComponent<Image>();
+        inner.color = panelColor;
+        inner.raycastTarget = false;
+        CreateFrame(fill, 6f, 2f, grooveColor);
+
+        foreach (TMP_Text t in card.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (t.GetComponentInParent<Button>() != null)
+                continue; // button labels are styled with the button
+
+            if (t.name.EndsWith("Title"))
+                AddDarkOutline(t);
+            else
+                t.color = paleGold;
+        }
+    }
+
+    // Same look as our own buttons: the button's image becomes the edge,
+    // and a new tinted "face" goes inside it behind the label.
+    void StyleTeammateButton(Button button, bool primary)
+    {
+        if (button == null)
+            return;
+
+        Color face = primary ? goldColor : panelColor;
+        Color faceHover = primary ? goldHover : grooveColor;
+        Color edge = primary ? deepRed : goldColor;
+        Color labelColor = primary ? deepRed : paleGold;
+
+        RectTransform rt = (RectTransform)button.transform;
+
+        Image edgeImage = button.GetComponent<Image>();
+        if (edgeImage != null)
+        {
+            edgeImage.sprite = null;
+            edgeImage.color = edge;
+        }
+
+        RectTransform faceRect = CreateRect("Face", rt, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        faceRect.anchorMin = Vector2.zero;
+        faceRect.anchorMax = Vector2.one;
+        faceRect.offsetMin = new Vector2(3f, 3f);
+        faceRect.offsetMax = new Vector2(-3f, -3f);
+        faceRect.SetAsFirstSibling(); // behind the label
+
+        Image faceImage = faceRect.gameObject.AddComponent<Image>();
+        faceImage.color = Color.white; // tinted by the ColorBlock below
+        faceImage.raycastTarget = false;
+        CreateFrame(faceRect, 5f, 2f, primary ? new Color(deepRed.r, deepRed.g, deepRed.b, 0.35f) : grooveColor);
+
+        ColorBlock colors = button.colors;
+        colors.normalColor = face;
+        colors.highlightedColor = faceHover;
+        colors.selectedColor = face;
+        colors.pressedColor = new Color(face.r * 0.75f, face.g * 0.75f, face.b * 0.75f, 1f);
+        colors.disabledColor = new Color(face.r, face.g, face.b, 0.45f);
+        colors.colorMultiplier = 1f;
+        button.colors = colors;
+        button.targetGraphic = faceImage;
+
+        foreach (TMP_Text label in button.GetComponentsInChildren<TMP_Text>(true))
+        {
+            label.color = labelColor;
+            label.characterSpacing = 3f;
+        }
+
+        teammateButtons.Add(rt);
     }
 
     // ------------------------------------------------------------ UI building
 
     void BuildUI()
     {
-        ApplyTheme();
-
         // Canvas on top of the existing HUD / Game Over / Temple canvases.
         canvasGO = new GameObject("GameUICanvas",
             typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -459,27 +573,13 @@ public class GameUI : MonoBehaviour
         hudBestText = CreateText("HudBestText", root, "BEST  --", 36,
             new Vector2(1f, 1f), new Vector2(-30, -95), new Vector2(500, 50), textColor, FontStyles.Bold);
         hudBestText.alignment = TextAlignmentOptions.Right;
-        if (hudBestOutline)
-        {
-            hudBestText.outlineWidth = 0.2f;
-            hudBestText.outlineColor = new Color32(20, 12, 4, 255);
-        }
+        hudBestText.outlineWidth = 0.2f;
+        hudBestText.outlineColor = new Color32(20, 12, 4, 255);
 
         // ---- Game Over extras
-        RectTransform resultContent;
-        if (styledResultBox)
-        {
-            resultContent = CreatePanel("ResultPanel", root, top, new Vector2(0, -30), new Vector2(900, 150), 3f);
-            resultPanel = resultContent.parent.gameObject;
-            CreateFrame(resultContent, 6f, 2f, grooveColor);
-        }
-        else
-        {
-            Image plain = CreateImage("ResultPanel", root, top, new Vector2(0, -30), new Vector2(900, 150),
-                new Color(0f, 0f, 0f, 0.55f));
-            resultContent = plain.rectTransform;
-            resultPanel = plain.gameObject;
-        }
+        RectTransform resultContent = CreatePanel("ResultPanel", root, top, new Vector2(0, -30), new Vector2(900, 150), 3f);
+        resultPanel = resultContent.parent.gameObject;
+        CreateFrame(resultContent, 6f, 2f, grooveColor);
         resultText = CreateText("ResultText", resultContent, "", 52,
             center, Vector2.zero, Vector2.zero, textColor, FontStyles.Normal);
         Stretch((RectTransform)resultText.transform);
@@ -496,15 +596,11 @@ public class GameUI : MonoBehaviour
 
         Transform menu = menuPanel.transform;
 
-        if (panelBehindMenu)
-        {
-            RectTransform panel = CreatePanel("MenuPanel", menu, center, new Vector2(0, -10), new Vector2(1040, 880), 4f);
-            CreateFrame(panel, 14f, 3f, grooveColor);
-            CreateCornerDiamonds(panel, 32f, 22f);
-        }
-
-        if (pyramidCrown)
-            CreateStepPyramid(menu, 430f);
+        // Gold-edged red panel with a stepped-pyramid crown on top.
+        RectTransform panel = CreatePanel("MenuPanel", menu, center, new Vector2(0, -10), new Vector2(1040, 880), 4f);
+        CreateFrame(panel, 14f, 3f, grooveColor);
+        CreateCornerDiamonds(panel, 32f, 22f);
+        CreateStepPyramid(menu, 430f);
 
         TMP_Text title = CreateText("Title", menu, "AZTEC DASH", 130,
             center, new Vector2(0, TitleY), new Vector2(940, 160), goldColor, FontStyles.Bold);
@@ -512,22 +608,16 @@ public class GameUI : MonoBehaviour
         title.enableAutoSizing = true;
         title.fontSizeMin = 70f;
         title.fontSizeMax = 130f;
-        if (titleOutline)
-        {
-            title.outlineWidth = 0.18f;
-            title.outlineColor = titleOutlineColor;
-        }
+        title.outlineWidth = 0.18f;
+        title.outlineColor = titleOutlineColor;
         title.characterSpacing = 6f;
         titleRect = title.rectTransform;
 
         CreateText("Subtitle", menu, "Outrun the temple. Go the distance.", 38,
-            center, new Vector2(0, 205), new Vector2(950, 55), softText, FontStyles.Italic);
-
-        if (diamondBands)
-            CreateBand(menu, 160f, 760f);
+            center, new Vector2(0, 205), new Vector2(950, 55), paleGold, FontStyles.Italic);
 
         menuBestText = CreateText("BestText", menu, "BEST DISTANCE: --", 52,
-            center, new Vector2(0, 100), new Vector2(950, 70), softText, FontStyles.Bold);
+            center, new Vector2(0, 100), new Vector2(950, 70), paleGold, FontStyles.Bold);
 
         menuCoinsText = CreateText("CoinsText", menu, "COINS: 0", 38,
             center, new Vector2(0, 40), new Vector2(950, 55), goldColor, FontStyles.Bold);
@@ -538,13 +628,10 @@ public class GameUI : MonoBehaviour
         CreateButton("QuitButton", menu, "QUIT",
             center, new Vector2(0, -200), new Vector2(520, 86), 42, QuitGame, false);
 
-        if (diamondBands)
-            CreateBand(menu, -275f, 760f);
-
         CreateText("Controls", menu,
             "A / D  change lanes & turn     SPACE  jump     S  slide\nPress ENTER to start", 28,
             center, new Vector2(0, -345), new Vector2(950, 90),
-            new Color(softText.r, softText.g, softText.b, 0.75f), FontStyles.Normal);
+            new Color(paleGold.r, paleGold.g, paleGold.b, 0.75f), FontStyles.Normal);
 
         CreateButton("ResetBestButton", menu, "Reset Best",
             new Vector2(1f, 0f), new Vector2(-30, 30), new Vector2(260, 60), 28, ResetBest, false);
@@ -597,12 +684,12 @@ public class GameUI : MonoBehaviour
     Button CreateButton(string name, Transform parent, string label, Vector2 anchor,
         Vector2 pos, Vector2 size, float fontSize, UnityEngine.Events.UnityAction onClick, bool primary)
     {
-        // Primary = the main action (PLAY). Secondary = everything else.
-        Color face = primary ? primaryFace : secondaryFace;
-        Color faceHover = primary ? primaryHover : secondaryHover;
-        Color edge = styledButtons ? (primary ? primaryEdge : secondaryEdge) : face;
-        Color labelColor = styledButtons ? (primary ? primaryLabel : secondaryLabel) : textColor;
-        float border = styledButtons ? 3f : 0f;
+        // Primary = solid gold with dark red text (PLAY). Secondary = red with a gold edge.
+        Color face = primary ? goldColor : panelColor;
+        Color faceHover = primary ? goldHover : grooveColor;
+        Color edge = primary ? deepRed : goldColor;
+        Color labelColor = primary ? deepRed : paleGold;
+        const float border = 3f;
 
         RectTransform rt = CreateRect(name, parent, anchor, pos, size);
 
@@ -619,8 +706,7 @@ public class GameUI : MonoBehaviour
         img.color = Color.white; // tinted by the ColorBlock below
         img.raycastTarget = false;
 
-        if (styledButtons)
-            CreateFrame(faceRect, 5f, 2f, new Color(primaryLabel.r, primaryLabel.g, primaryLabel.b, 0.35f));
+        CreateFrame(faceRect, 5f, 2f, primary ? new Color(deepRed.r, deepRed.g, deepRed.b, 0.35f) : grooveColor);
 
         Button btn = rt.gameObject.AddComponent<Button>();
         ColorBlock colors = btn.colors;
@@ -656,7 +742,7 @@ public class GameUI : MonoBehaviour
     // Trim-colored edge with the theme's panel color inside. Returns the inner rect to put content in.
     RectTransform CreatePanel(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, float border)
     {
-        Image edge = CreateImage(name, parent, anchor, pos, size, trimColor);
+        Image edge = CreateImage(name, parent, anchor, pos, size, goldColor);
 
         RectTransform fill = CreateRect("Fill", edge.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         fill.anchorMin = Vector2.zero;
@@ -700,31 +786,12 @@ public class GameUI : MonoBehaviour
         img.raycastTarget = false;
     }
 
-    // A thin line studded with diamonds (a simple Aztec-style band).
-    void CreateBand(Transform parent, float y, float width)
-    {
-        Vector2 c = new Vector2(0.5f, 0.5f);
-        CreateImage("BandLine", parent, c, new Vector2(0, y), new Vector2(width, 3f), grooveColor);
-
-        int count = 12;
-        for (int i = 0; i <= count; i++)
-        {
-            float x = -width / 2f + i * (width / count);
-            bool big = i % 2 == 0;
-            float size = big ? 16f : 9f;
-
-            Image d = CreateImage("BandDiamond", parent, c, new Vector2(x, y), new Vector2(size, size),
-                big ? goldColor : bandSmall);
-            d.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-        }
-    }
-
     // Three stacked steps sitting on top of the panel, like a temple roof.
     void CreateStepPyramid(Transform parent, float baseY)
     {
         Vector2 c = new Vector2(0.5f, 0.5f);
         float[] widths = { 820f, 560f, 300f };
-        Color[] colors = { goldColor, pyramidMid, goldColor };
+        Color[] colors = { goldColor, grooveColor, goldColor };
         const float stepHeight = 26f;
 
         for (int i = 0; i < widths.Length; i++)
