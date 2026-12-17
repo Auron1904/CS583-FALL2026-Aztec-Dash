@@ -71,6 +71,12 @@ public class BlessingManager : MonoBehaviour
 
     private PlayerController player;
 
+    [Header("Blessing Audio")]
+    [SerializeField] private AudioClip[] eternalClips;
+    [SerializeField] private AudioClip[] divineClips;
+    [SerializeField, Range(0f, 1f)] private float blessingVolume = 0.8f;
+    private AudioSource sfxSource;
+
     public PlayerController Player => player;
 
     void Awake()
@@ -82,6 +88,10 @@ public class BlessingManager : MonoBehaviour
         }
 
         Instance = this;
+
+        sfxSource = gameObject.AddComponent<AudioSource>();
+        sfxSource.playOnAwake = false;
+
     }
 
     void Start()
@@ -172,6 +182,12 @@ public class BlessingManager : MonoBehaviour
         }
     }
 
+    private void PlayRandom(AudioClip[] clips)
+    {
+        if (clips == null || clips.Length == 0) return;
+        sfxSource.PlayOneShot(clips[Random.Range(0, clips.Length)], blessingVolume);
+    }
+
     private void ActivateEternalBlessing()
     {
         if (!IsEternalBlessingReady)
@@ -180,6 +196,8 @@ public class BlessingManager : MonoBehaviour
         eternalRemainingTime = eternalBlessingDuration;
 
         ConsumeBlessing(BlessingType.EternalBlessing);
+
+        PlayRandom(eternalClips);
 
         Debug.Log("ETERNAL BLESSING ACTIVATED!");
     }
@@ -192,6 +210,8 @@ public class BlessingManager : MonoBehaviour
         divineRemainingTime = divineBlessingDuration;
 
         ConsumeBlessing(BlessingType.DivineBlessing);
+
+        PlayRandom(divineClips);
 
         Debug.Log("DIVINE BLESSING ACTIVATED!");
     }

@@ -5093,6 +5093,11 @@ MonoBehaviour:
   eternalBlessingKey: 31
   divineBlessingDuration: 60
   divineBlessingKey: 19
+  eternalClips:
+  - {fileID: 8300000, guid: 36cb56a61d567b240aef80215ee203d5, type: 3}
+  divineClips:
+  - {fileID: 8300000, guid: df42850ee5a96b646aa0cc55c0b375de, type: 3}
+  blessingVolume: 0.4
 --- !u!4 &982408537
 Transform:
   m_ObjectHideFlags: 0
