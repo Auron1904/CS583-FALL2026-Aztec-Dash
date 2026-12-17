@@ -114,6 +114,8 @@ public class PlayerEffects : MonoBehaviour
 
         player.speedMultiplier = slowMultiplier;
 
+        SoundFXManager.instance.PlaySoundFXClip(timeSlowActivateSoundClip, transform, .5f);
+
         float duration = slowDuration;
 
         if (BlessingManager.Instance != null &&
@@ -134,6 +136,8 @@ public class PlayerEffects : MonoBehaviour
         Debug.Log("CURSE: Speed Increase!");
 
         player.speedMultiplier = fastMultiplier;
+
+        SoundFXManager.instance.PlaySoundFXClip(speedCurseActivateSoundClip, transform, .5f);
 
         ShowEffect(
             "SPEED INCREASE",
@@ -171,6 +175,8 @@ public class PlayerEffects : MonoBehaviour
     void Darkness()
     {
         Debug.Log("CURSE: Darkness Activated!");
+
+        SoundFXManager.instance.PlaySoundFXClip(darknessCurseActivateSoundClip, transform, .5f);
 
         if (darknessOverlay != null)
             darknessOverlay.SetActive(true);

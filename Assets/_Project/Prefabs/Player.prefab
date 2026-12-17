@@ -1276,18 +1276,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bac261c198c60e4c8990aea304d2273, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEffects
-  timeSlowActivateSoundClip: {fileID: 0}
+  timeSlowActivateSoundClip: {fileID: 8300000, guid: 686f2529e00d1cb44ac2242eb3eaf005, type: 3}
   slowMultiplier: 0.7
   slowDuration: 8
-  speedCurseActivateSoundClip: {fileID: 0}
+  speedCurseActivateSoundClip: {fileID: 8300000, guid: 39372feb9fc5f754e82c6c293dd6d754, type: 3}
   fastMultiplier: 1.4
   fastDuration: 8
   shieldActivateSoundClip: {fileID: 8300000, guid: c004a94af608302448eed592e337f94d, type: 3}
   shieldBreakSoundClip: {fileID: 8300000, guid: f738d3c72f3207f498d5ab66b8dcd389, type: 3}
   shieldDuration: 10
   shieldVisual: {fileID: 6596577149773198518}
-  darknessCurseActivateSoundClip: {fileID: 0}
-  darknessDuration: 6
+  darknessCurseActivateSoundClip: {fileID: 8300000, guid: 2dfff801b608aa34db40ad41567fb22c, type: 3}
+  darknessDuration: 10
   darknessOverlay: {fileID: 0}
   effectNameText: {fileID: 0}
   effectTimerText: {fileID: 0}
