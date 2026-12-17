@@ -144,6 +144,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c831b4723d1f7a040991b22e4af0cf23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinPickup
+  coinPickupSoundClips:
+  - {fileID: 8300000, guid: 757cadd1a6a674741b1bc6e1fcdddd93, type: 3}
+  - {fileID: 8300000, guid: d350a1202d31f5d4087ef5295c06de8c, type: 3}
+  - {fileID: 8300000, guid: 846e093599ebeab4ca5110d34e2af910, type: 3}
+  - {fileID: 8300000, guid: d1e6654f93a6e9d4fbeafdfdb36caa8d, type: 3}
+  - {fileID: 8300000, guid: fb6b533279343a14dab4729c67913083, type: 3}
+  - {fileID: 8300000, guid: 8cabaf263ba04ef4f9009c7ce694e360, type: 3}
   coinValue: 1
 --- !u!54 &6963464783534759945
 Rigidbody:
