@@ -77,7 +77,7 @@ public class CoinPickup : MonoBehaviour
         collected = true;
 
         //play sound FX
-        SoundFXManager.instance.PlayRandomSoundFXClip(coinPickupSoundClips, transform, .5f);
+        SoundFXManager.instance.PlayRandomSoundFXClip(coinPickupSoundClips, transform, .25f);
 
         if (CoinManager.Instance != null)
         {

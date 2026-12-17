@@ -176,7 +176,7 @@ public class PlayerEffects : MonoBehaviour
     {
         Debug.Log("CURSE: Darkness Activated!");
 
-        SoundFXManager.instance.PlaySoundFXClip(darknessCurseActivateSoundClip, transform, .5f);
+        SoundFXManager.instance.PlaySoundFXClip(darknessCurseActivateSoundClip, transform, .25f);
 
         if (darknessOverlay != null)
             darknessOverlay.SetActive(true);
