@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class CoinPickup : MonoBehaviour
 {
+    //for assigning sound FX
+    [SerializeField] private AudioClip[] coinPickupSoundClips;
+    
     public int coinValue = 1;
 
     private bool collected = false;
@@ -72,6 +75,9 @@ public class CoinPickup : MonoBehaviour
             return;
 
         collected = true;
+
+        //play sound FX
+        SoundFXManager.instance.PlayRandomSoundFXClip(coinPickupSoundClips, transform, 1f);
 
         if (CoinManager.Instance != null)
         {
