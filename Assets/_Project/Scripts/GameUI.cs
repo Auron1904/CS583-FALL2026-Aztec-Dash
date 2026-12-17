@@ -506,8 +506,12 @@ public class GameUI : MonoBehaviour
         if (pyramidCrown)
             CreateStepPyramid(menu, 430f);
 
-        TMP_Text title = CreateText("Title", menu, "AZTEC DASH", 140,
-            center, new Vector2(0, TitleY), new Vector2(1000, 170), goldColor, FontStyles.Bold);
+        TMP_Text title = CreateText("Title", menu, "AZTEC DASH", 130,
+            center, new Vector2(0, TitleY), new Vector2(940, 160), goldColor, FontStyles.Bold);
+        // Shrink to fit the panel instead of overflowing it.
+        title.enableAutoSizing = true;
+        title.fontSizeMin = 70f;
+        title.fontSizeMax = 130f;
         if (titleOutline)
         {
             title.outlineWidth = 0.18f;
@@ -586,6 +590,7 @@ public class GameUI : MonoBehaviour
         t.alignment = TextAlignmentOptions.Center;
         t.richText = true;
         t.raycastTarget = false;
+        t.textWrappingMode = TextWrappingModes.NoWrap; // never break onto a second line
         return t;
     }
 
