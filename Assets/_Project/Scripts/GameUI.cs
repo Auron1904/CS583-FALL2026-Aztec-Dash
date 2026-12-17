@@ -9,16 +9,18 @@ using TMPro;
 /// Builds its own canvas in code, so nothing has to be wired up in the scene:
 /// it adds itself automatically to any scene that has a PlayerController.
 ///
-///  - Main Menu: shown on launch. Pauses the game until PLAY is pressed.
+///  - Main Menu: shown on launch (and from the Game Over "Main Menu" button).
+///    Pauses the game until PLAY is pressed.
 ///  - HUD: "BEST xxx m" in the top-right corner; turns gold with
 ///    "NEW BEST!" once the current run passes the record.
-///  - Saves a new record when the player dies.
+///  - Game Over: shows this run's distance vs. the record, saves a new
+///    record, and adds a "Main Menu" button under the existing buttons.
 ///
 /// The existing distance counter (DistanceUI) is left as-is.
 /// </summary>
 public class GameUI : MonoBehaviour
 {
-    // True on first launch; false after PLAY so that
+    // True on first launch and after "Main Menu"; false after PLAY so that
     // GameOverManager's "Start New Run" (a scene reload) skips the menu.
     private static bool showMenuOnLoad = true;
 
@@ -30,12 +32,16 @@ public class GameUI : MonoBehaviour
 
     // Scene references (found automatically)
     private PlayerController player;
+    private GameOverManager gameOver;
 
     // UI built at runtime
     private GameObject menuPanel;
     private TMP_Text menuBestText;
     private TMP_Text menuCoinsText;
     private TMP_Text hudBestText;
+    private GameObject resultPanel;
+    private TMP_Text resultText;
+    private GameObject mainMenuButton;
 
     private bool menuOpen;
     private bool newBestThisRun;
@@ -67,6 +73,7 @@ public class GameUI : MonoBehaviour
     void Start()
     {
         player = FindAnyObjectByType<PlayerController>();
+        gameOver = FindAnyObjectByType<GameOverManager>();
 
         BuildUI();
 
@@ -89,6 +96,7 @@ public class GameUI : MonoBehaviour
         }
 
         UpdateHudBest();
+        UpdateGameOverExtras();
     }
 
     void OnDestroy()
@@ -104,6 +112,8 @@ public class GameUI : MonoBehaviour
         menuOpen = true;
         menuPanel.SetActive(true);
         hudBestText.gameObject.SetActive(false);
+        resultPanel.SetActive(false);
+        mainMenuButton.SetActive(false);
 
         int best = HighScoreManager.BestDistance;
         menuBestText.text = best > 0 ? "BEST DISTANCE: " + best + " m" : "BEST DISTANCE: --";
@@ -131,6 +141,13 @@ public class GameUI : MonoBehaviour
             player.enabled = true;
 
         Time.timeScale = 1f;
+    }
+
+    void GoToMainMenu()
+    {
+        showMenuOnLoad = true;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     void QuitGame()
@@ -178,7 +195,33 @@ public class GameUI : MonoBehaviour
 
     void HandlePlayerDied()
     {
-        HighScoreManager.SubmitDistance(CurrentDistance());
+        int meters = Mathf.FloorToInt(CurrentDistance());
+        bool isRecord = HighScoreManager.SubmitDistance(meters);
+        string gold = "#" + ColorUtility.ToHtmlStringRGB(goldColor);
+
+        if (isRecord)
+        {
+            resultText.text =
+                "<color=" + gold + "><b>NEW HIGH SCORE!</b></color>\n" +
+                "Distance: " + meters + " m";
+        }
+        else
+        {
+            resultText.text =
+                "Distance: " + meters + " m\n" +
+                "<color=" + gold + ">Best: " + HighScoreManager.BestDistance + " m</color>";
+        }
+    }
+
+    void UpdateGameOverExtras()
+    {
+        bool gameOverShowing =
+            gameOver != null &&
+            gameOver.gameOverPanel != null &&
+            gameOver.gameOverPanel.activeInHierarchy;
+
+        resultPanel.SetActive(gameOverShowing);
+        mainMenuButton.SetActive(gameOverShowing);
     }
 
     // ------------------------------------------------------------ UI building
@@ -192,7 +235,8 @@ public class GameUI : MonoBehaviour
 
         Canvas canvas = canvasGO.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 100;
+        // Above GameOverCanvas (100) and TempleCanvas (20) so our buttons get the clicks.
+        canvas.sortingOrder = 500;
 
         CanvasScaler scaler = canvasGO.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -201,12 +245,25 @@ public class GameUI : MonoBehaviour
 
         Transform root = canvasGO.transform;
         Vector2 center = new Vector2(0.5f, 0.5f);
+        Vector2 top = new Vector2(0.5f, 1f);
 
         // ---- HUD: best distance
         // Top-right, under the coin counter (top-center is used by blessing popups).
         hudBestText = CreateText("HudBestText", root, "BEST  --", 36,
             new Vector2(1f, 1f), new Vector2(-30, -95), new Vector2(500, 50), textColor, FontStyles.Bold);
         hudBestText.alignment = TextAlignmentOptions.Right;
+
+        // ---- Game Over extras
+        resultPanel = CreateRect("ResultPanel", root, top, new Vector2(0, -30), new Vector2(900, 150)).gameObject;
+        Image resultBg = resultPanel.AddComponent<Image>();
+        resultBg.color = new Color(0f, 0f, 0f, 0.55f);
+        resultBg.raycastTarget = false;
+        resultText = CreateText("ResultText", resultPanel.transform, "", 52,
+            center, Vector2.zero, Vector2.zero, textColor, FontStyles.Normal);
+        Stretch((RectTransform)resultText.transform);
+
+        mainMenuButton = CreateButton("MainMenuButton", root, "Main Menu",
+            center, new Vector2(0, -440), new Vector2(600, 90), 44, GoToMainMenu).gameObject;
 
         // ---- Main Menu (full-screen, blocks clicks to everything behind it)
         RectTransform menuRect = CreateRect("MainMenuPanel", root, center, Vector2.zero, Vector2.zero);
@@ -235,6 +292,8 @@ public class GameUI : MonoBehaviour
             center, new Vector2(0, -225), new Vector2(520, 90), 44, QuitGame);
 
         menuPanel.SetActive(false);
+        resultPanel.SetActive(false);
+        mainMenuButton.SetActive(false);
     }
 
     // Anchors and pivot at the same point, so "pos" is measured from that anchor.
