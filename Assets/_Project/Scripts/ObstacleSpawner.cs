@@ -11,6 +11,16 @@ public class ObstacleSpawner : MonoBehaviour
     public float spawnAheadDistance = 60f;
     public Transform player;
 
+    [Header("Moving Obstacle")]
+    public GameObject slidingPillarPrefab;
+    [Range(0f, 1f)] public float slidingPillarChance = 0.35f;
+
+    [Tooltip("Sweep speed sliding pillars reach after Sliding Pillar Ramp Time (they start at the prefab's Move Speed).")]
+    public float slidingPillarMaxSpeed = 2.5f;
+
+    [Tooltip("Seconds into the run before sliding pillars reach their max speed.")]
+    public float slidingPillarRampTime = 90f;
+
     // Distance along the track (see TrackPath) of the next obstacle row
     private float nextSpawnZ = 30f;
     private float gameTime = 0f;
@@ -38,6 +48,16 @@ public class ObstacleSpawner : MonoBehaviour
 
     void SpawnObstaclePattern()
     {
+        // Any row can be a sliding pillar on its own, so they keep appearing
+        // for the whole run. Never mixed into double/triple rows, where a
+        // pillar sweeping across could block the only safe lane.
+        if (slidingPillarPrefab != null &&
+            Random.value < slidingPillarChance)
+        {
+            SpawnSlidingPillar();
+            return;
+        }
+
         int pattern;
 
         if (gameTime < 30f)
@@ -108,10 +128,32 @@ public class ObstacleSpawner : MonoBehaviour
         if (obstacleType == -1)
             obstacleType = Random.Range(0, obstaclePrefabs.Length);
 
-        GameObject prefab = obstaclePrefabs[obstacleType];
+        SpawnPrefab(obstaclePrefabs[obstacleType], lane);
+    }
 
-        if (prefab == null)
+    void SpawnSlidingPillar()
+    {
+        // Starts in the middle lane and sweeps across all three
+        GameObject pillar = SpawnPrefab(slidingPillarPrefab, 1);
+
+        if (pillar == null)
             return;
+
+        // Sweep faster as the run goes on, from the prefab's Move Speed up to
+        // slidingPillarMaxSpeed at slidingPillarRampTime seconds
+        MovingObstacle mover = pillar.GetComponent<MovingObstacle>();
+
+        if (mover != null && slidingPillarRampTime > 0f)
+        {
+            float t = Mathf.Clamp01(gameTime / slidingPillarRampTime);
+            mover.moveSpeed = Mathf.Lerp(mover.moveSpeed, slidingPillarMaxSpeed, t);
+        }
+    }
+
+    GameObject SpawnPrefab(GameObject prefab, int lane)
+    {
+        if (prefab == null)
+            return null;
 
         // Left = -3, Middle = 0, Right = 3 (sideways from the track centre)
         float laneOffset = (lane - 1) * 3f;
@@ -134,5 +176,7 @@ public class ObstacleSpawner : MonoBehaviour
 
         // Remove old obstacles automatically
         Destroy(newObstacle, 30f);
+
+        return newObstacle;
     }
 }
