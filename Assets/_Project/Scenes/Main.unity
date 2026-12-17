@@ -7339,6 +7339,10 @@ MonoBehaviour:
   spawnDistance: 20
   spawnAheadDistance: 60
   player: {fileID: 682273826}
+  slidingPillarPrefab: {fileID: 2554761322929723875, guid: 301153103b2c53549a23fea4d2438fa3, type: 3}
+  slidingPillarChance: 0.35
+  slidingPillarMaxSpeed: 2.5
+  slidingPillarRampTime: 90
 --- !u!4 &2003585196
 Transform:
   m_ObjectHideFlags: 0
